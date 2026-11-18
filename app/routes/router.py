@@ -18,9 +18,11 @@ API Routes
 /candidates           – list candidate locations for a city
 """
 
+import json
 import logging
 import sqlite3
 import uuid
+from contextlib import closing
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 
@@ -74,6 +76,9 @@ async def health():
     summary="Register a new user account",
 )
 async def register(request: RegisterRequest, response: Response):
+    # Согласие проверяется на сервере: к API можно обратиться и в обход формы.
+    if not request.consent:
+        raise HTTPException(status_code=400, detail="Consent to personal data processing is required.")
     conn = get_db_connection()
     try:
         # Check if email is already registered
@@ -116,9 +121,8 @@ async def register(request: RegisterRequest, response: Response):
     summary="Sign in to an existing account",
 )
 async def login(request: LoginRequest, response: Response):
-    conn = get_db_connection()
-    user = conn.execute("SELECT * FROM users WHERE email = ?", (request.email.strip().lower(),)).fetchone()
-    conn.close()
+    with closing(get_db_connection()) as conn:
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (request.email.strip().lower(),)).fetchone()
     
     if not user or not verify_password(request.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
@@ -186,9 +190,16 @@ async def save_favorite(request: Request):
     user = get_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated.")
-    body = await request.json()
+    try:
+        body = await request.json()
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise HTTPException(status_code=400, detail="Request body must be valid JSON.")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Request body must be a JSON object.")
     # Frontend sends {location_id, location_data}; also accept a bare location object.
     location_data = body.get("location_data") or body
+    if not isinstance(location_data, dict):
+        raise HTTPException(status_code=400, detail="location_data must be a JSON object.")
     location_id = body.get("location_id") or location_data.get("id")
     if not location_id:
         raise HTTPException(status_code=400, detail="Missing location id.")

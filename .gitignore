@@ -23,3 +23,6 @@ pytest_out*.txt
 
 # Nested clone
 location_scout/
+scout_res*.json
+debug.py
+test_error.py

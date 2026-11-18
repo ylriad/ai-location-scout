@@ -216,7 +216,8 @@ class LocationScoutAgent:
 
         # ── Step 1: Fetch dynamic candidates from Krisha ──────────────────
         candidates = await self._get_live_candidates(
-            request.city, request.business_type, limit=8, area_size=request.area_size, rent_or_buy=request.rent_or_buy
+            request.city, request.business_type, limit=max(8, request.top_n),
+            area_size=request.area_size, rent_or_buy=request.rent_or_buy
         )
 
         # ── Step 2: Evaluate all candidates concurrently ──────────────────

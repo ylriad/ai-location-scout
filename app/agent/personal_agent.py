@@ -128,9 +128,10 @@ class PersonalScoutAgent:
             for apt in ALMATY_APARTMENTS:
                 if request.price_min <= apt["price_kzt"] <= request.price_max:
                     candidates.append(apt)
-            # If no apartments in range, just use all static apartments
+            # Квартиры вне заданного диапазона цен не подставляются: пустой
+            # результат честнее, чем выдача, не соответствующая запросу.
             if not candidates:
-                candidates = ALMATY_APARTMENTS[:8]
+                logger.info("No fallback apartments within %s–%s KZT.", request.price_min, request.price_max)
 
         # 3. Evaluate each candidate concurrently
         async def eval_candidate(c: dict) -> Dict[str, Any]:
@@ -151,7 +152,7 @@ class PersonalScoutAgent:
             }
 
         eval_tasks = [eval_candidate(c) for c in candidates]
-        results = await asyncio.gather(*eval_tasks)
+        results = await asyncio.gather(*eval_tasks) if eval_tasks else []
 
         # Missing 2GIS values → average of apartments that did get data (or neutral 50)
         from app.tools.scoring import _label

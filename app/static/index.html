@@ -841,6 +841,7 @@
         evaluated_lbl: "Evaluated",
         properties_suffix: "properties",
         apartments_suffix: "apartments",
+        no_results: "Nothing matches these search parameters. Try widening the price range or changing the area.",
         
         overall_suitability: "Overall Suitability",
         overall_score: "Overall Score",
@@ -986,6 +987,7 @@
         evaluated_lbl: "Проанализировано",
         properties_suffix: "помещений",
         apartments_suffix: "квартир",
+        no_results: "По заданным параметрам ничего не найдено. Расширьте диапазон цены или измените площадь.",
         
         overall_suitability: "Общая Пригодность",
         overall_score: "Общий Балл",
@@ -1131,6 +1133,7 @@
         evaluated_lbl: "Бағаланды",
         properties_suffix: "ғимарат",
         apartments_suffix: "пәтер",
+        no_results: "Берілген параметрлер бойынша ештеңе табылмады. Баға диапазонын кеңейтіңіз немесе ауданды өзгертіңіз.",
         
         overall_suitability: "Жалпы Қолайлылығы",
         overall_score: "Жалпы Баға",
@@ -1604,6 +1607,7 @@
         $('auth_name').required = false;
         $('auth_phone').required = false;
         $('auth_consent').required = false;
+        $('auth_password').removeAttribute('minlength');
       } else {
         title.textContent = t.auth_register_title;
         nameGrp.style.display = 'block';
@@ -1615,6 +1619,7 @@
         $('auth_name').required = true;
         $('auth_phone').required = true;
         $('auth_consent').required = true;
+        $('auth_password').minLength = 6;   // FR-01: пароль не короче 6 символов
       }
     }
 
@@ -1750,7 +1755,7 @@
 
         if (!resp.ok) {
           const detail = await resp.json().catch(() => ({}));
-          throw new Error(detail.detail || `Server returned error ${resp.status}`);
+          throw new Error(apiErrorText(detail, resp.status));
         }
 
         const data = await resp.json();
@@ -1769,6 +1774,19 @@
     });
 
     // ── Formatting Utilities ──────────────────────────────────────────────────
+    // Текст ошибки сервера: для 422 FastAPI возвращает список нарушений
+    // [{loc, msg}], который нельзя передавать в Error() напрямую.
+    function apiErrorText(body, status) {
+      const d = body && body.detail;
+      if (Array.isArray(d)) {
+        return d.map(e => {
+          const field = Array.isArray(e.loc) ? e.loc.filter(p => p !== 'body').join('.') : '';
+          return (field ? field + ': ' : '') + (e.msg || '');
+        }).join('; ');
+      }
+      if (typeof d === 'string' && d) return d;
+      return `HTTP ${status}`;
+    }
     function fmtKZT(n) {
       const t = dict[currentLang] || dict.en;
       if (n == null || n === 'locked') return t.locked;
@@ -2102,7 +2120,10 @@
       }
 
       const grid = $('locationsGrid');
-      grid.innerHTML = (data.top_locations || []).map((loc, i) => buildCard(loc, i + 1)).join('');
+      const locs = data.top_locations || [];
+      grid.innerHTML = locs.length
+        ? locs.map((loc, i) => buildCard(loc, i + 1)).join('')
+        : `<div class="error-box visible" style="grid-column: 1 / -1;">${t.no_results}</div>`;
       setTimeout(() => {
         document.querySelectorAll('.bar-fill').forEach(el => {
           el.style.width = el.dataset.width + '%';
@@ -2217,7 +2238,7 @@
 
         if (!resp.ok) {
           const detail = await resp.json().catch(() => ({}));
-          throw new Error(detail.detail || `HTTP ${resp.status}`);
+          throw new Error(apiErrorText(detail, resp.status));
         }
 
         const data = await resp.json();
@@ -2298,7 +2319,7 @@
 
         if (!resp.ok) {
           const detail = await resp.json().catch(() => ({}));
-          throw new Error(detail.detail || `HTTP ${resp.status}`);
+          throw new Error(apiErrorText(detail, resp.status));
         }
 
         const data = await resp.json();

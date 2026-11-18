@@ -1,5 +1,7 @@
+import json
 import sqlite3
 import os
+from contextlib import closing
 import bcrypt
 import jwt
 import datetime
@@ -63,6 +65,8 @@ def get_db_connection():
     init_db()
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
+    # SQLite не проверяет внешние ключи, пока это не включено для соединения
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 # ── Password Hashing ──────────────────────────────────────────────────────────
@@ -95,9 +99,8 @@ def get_current_user(request: Request) -> dict | None:
         if not email:
             return None
         
-        conn = get_db_connection()
-        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
-        conn.close()
+        with closing(get_db_connection()) as conn:
+            user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
         if user:
             return dict(user)
     except jwt.PyJWTError:
@@ -105,72 +108,64 @@ def get_current_user(request: Request) -> dict | None:
     return None
 
 # ── Search Limits (Demo Mode) ──────────────────────────────────────────────────
+# Соединение закрывается в любом случае (closing), а «with conn» фиксирует
+# транзакцию или откатывает её при ошибке – иначе незакрытое соединение
+# удерживает блокировку и следующие записи получают «database is locked».
 def register_search(ip_address: str, cookie_id: str | None) -> None:
     """Logs a search request in the database."""
-    conn = get_db_connection()
-    conn.execute(
-        "INSERT INTO search_logs (ip_address, cookie_id) VALUES (?, ?)",
-        (ip_address, cookie_id or "")
-    )
-    conn.commit()
-    conn.close()
+    with closing(get_db_connection()) as conn, conn:
+        conn.execute(
+            "INSERT INTO search_logs (ip_address, cookie_id) VALUES (?, ?)",
+            (ip_address, cookie_id or "")
+        )
 
 def get_search_count(ip_address: str, cookie_id: str | None) -> int:
     """Counts search logs for a given IP or cookie ID."""
-    conn = get_db_connection()
-    # Check if either matches to prevent client bypasses
-    if cookie_id:
-        row = conn.execute(
-            "SELECT COUNT(*) as cnt FROM search_logs WHERE ip_address = ? OR cookie_id = ?",
-            (ip_address, cookie_id)
-        ).fetchone()
-    else:
-        row = conn.execute(
-            "SELECT COUNT(*) as cnt FROM search_logs WHERE ip_address = ?",
-            (ip_address,)
-        ).fetchone()
-    conn.close()
+    with closing(get_db_connection()) as conn:
+        # Check if either matches to prevent client bypasses
+        if cookie_id:
+            row = conn.execute(
+                "SELECT COUNT(*) as cnt FROM search_logs WHERE ip_address = ? OR cookie_id = ?",
+                (ip_address, cookie_id)
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT COUNT(*) as cnt FROM search_logs WHERE ip_address = ?",
+                (ip_address,)
+            ).fetchone()
     return row["cnt"] if row else 0
 
 
 # ── User Favorites ────────────────────────────────────────────────────────────
 def get_user_favorites(user_id: int) -> list[dict]:
     """Retrieves all saved favorites for a user."""
-    conn = get_db_connection()
-    rows = conn.execute(
-        "SELECT location_id, location_data FROM favorites WHERE user_id = ? ORDER BY id DESC",
-        (user_id,)
-    ).fetchall()
-    conn.close()
-    import json
+    with closing(get_db_connection()) as conn:
+        rows = conn.execute(
+            "SELECT location_id, location_data FROM favorites WHERE user_id = ? ORDER BY id DESC",
+            (user_id,)
+        ).fetchall()
     favs = []
     for r in rows:
         try:
-            data = json.loads(r["location_data"])
-            favs.append(data)
-        except Exception:
-            pass
+            favs.append(json.loads(r["location_data"]))
+        except (json.JSONDecodeError, TypeError) as exc:
+            logger.warning("Skipping corrupted favorite %r of user %s: %s", r["location_id"], user_id, exc)
     return favs
 
 
 def add_user_favorite(user_id: int, location_id: str, location_data: dict) -> None:
     """Saves a location to user's favorites."""
-    import json
-    conn = get_db_connection()
-    conn.execute(
-        "INSERT OR REPLACE INTO favorites (user_id, location_id, location_data) VALUES (?, ?, ?)",
-        (user_id, str(location_id), json.dumps(location_data, ensure_ascii=False))
-    )
-    conn.commit()
-    conn.close()
+    with closing(get_db_connection()) as conn, conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO favorites (user_id, location_id, location_data) VALUES (?, ?, ?)",
+            (user_id, str(location_id), json.dumps(location_data, ensure_ascii=False))
+        )
 
 
 def remove_user_favorite(user_id: int, location_id: str) -> None:
     """Removes a location from user's favorites."""
-    conn = get_db_connection()
-    conn.execute(
-        "DELETE FROM favorites WHERE user_id = ? AND location_id = ?",
-        (user_id, str(location_id))
-    )
-    conn.commit()
-    conn.close()
+    with closing(get_db_connection()) as conn, conn:
+        conn.execute(
+            "DELETE FROM favorites WHERE user_id = ? AND location_id = ?",
+            (user_id, str(location_id))
+        )

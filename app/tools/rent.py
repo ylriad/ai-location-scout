@@ -67,16 +67,27 @@ def _match_district(address: str) -> str | None:
     return None
 
 import asyncio
+import weakref
 from datetime import datetime, timedelta
 
 _KRISHA_CACHE = {}
-_KRISHA_LOCK = asyncio.Lock()
+# Блокировка asyncio привязывается к циклу событий, поэтому создаётся отдельно
+# для каждого цикла (сервер, тесты и скрипты замеров запускают разные циклы).
+_KRISHA_LOCKS: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock]" = weakref.WeakKeyDictionary()
+
+
+def _krisha_lock() -> asyncio.Lock:
+    loop = asyncio.get_running_loop()
+    lock = _KRISHA_LOCKS.get(loop)
+    if lock is None:
+        lock = _KRISHA_LOCKS[loop] = asyncio.Lock()
+    return lock
 
 async def _krisha_rent(address: str, business_type: str, area_size: int = 50) -> dict | None:
     district = _match_district(address) or "Unknown"
     cache_key = ("almaty", business_type, area_size)
     
-    async with _KRISHA_LOCK:
+    async with _krisha_lock():
         now = datetime.now()
         if cache_key in _KRISHA_CACHE and now - _KRISHA_CACHE[cache_key]["time"] < timedelta(minutes=10):
             listings = _KRISHA_CACHE[cache_key]["listings"]

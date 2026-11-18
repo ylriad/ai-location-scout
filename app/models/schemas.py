@@ -4,8 +4,12 @@ Pydantic schemas for request/response validation.
 
 from __future__ import annotations
 
+import re
 from typing import Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PERSONAL_AREA_CATEGORIES = (20, 50, 100, 200)   # FR-04: категории площади, м²
 
 
 # ── Auth Requests ─────────────────────────────────────────────────────────────
@@ -14,8 +18,24 @@ class RegisterRequest(BaseModel):
     name:         str   = Field(..., description="User's full name")
     phone_number: str   = Field(..., description="User's contact phone number")
     email:        str   = Field(..., description="User's login email address")
-    password:     str   = Field(..., description="Secure password")
+    password:     str   = Field(..., min_length=6, description="Secure password (at least 6 characters)")
     consent:      bool  = Field(..., description="Consent to terms and privacy note")
+
+    @field_validator("name", "phone_number")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("must not be empty")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def _valid_email(cls, v: str) -> str:
+        v = v.strip().lower()
+        if not _EMAIL_RE.match(v):
+            raise ValueError("invalid e-mail address")
+        return v
 
 
 class LoginRequest(BaseModel):
@@ -42,6 +62,8 @@ class ScoutRequest(BaseModel):
     )
     area_size:       int   = Field(
         default=50,
+        gt=0,
+        le=10_000,
         description="Desired property area in square meters.",
         examples=[20, 50, 100],
     )
@@ -84,6 +106,19 @@ class PersonalScoutRequest(BaseModel):
     area_size:   int   = Field(default=50, description="Area category (20, 50, 100, 200)")
     top_n:       int   = Field(default=3, ge=1, le=10)
     lang:        str   = Field(default="en", description="Language code for output/response (en, ru, kk)")
+
+    @field_validator("area_size")
+    @classmethod
+    def _area_category(cls, v: int) -> int:
+        if v not in PERSONAL_AREA_CATEGORIES:
+            raise ValueError(f"area_size must be one of {PERSONAL_AREA_CATEGORIES}")
+        return v
+
+    @model_validator(mode="after")
+    def _price_range(self):
+        if self.price_min > self.price_max:
+            raise ValueError("price_min must not be greater than price_max")
+        return self
 
 
 # ── Sub-models ────────────────────────────────────────────────────────────────
