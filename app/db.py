@@ -58,11 +58,24 @@ def init_db():
         )
     """)
     
+    # Индексы журнала демо-поисков: проверка лимита ищет по IP или cookie,
+    # без индексов запрос просматривает всю таблицу, которая растёт с каждым поиском гостя.
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_search_logs_ip ON search_logs(ip_address)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_search_logs_cookie ON search_logs(cookie_id)")
+
     conn.commit()
     conn.close()
 
+
+# Схема создаётся один раз для каждого файла БД, а не при каждом соединении.
+_SCHEMA_READY: set[str] = set()
+
+
 def get_db_connection():
-    init_db()
+    key = str(DB_PATH)
+    if key not in _SCHEMA_READY or not DB_PATH.exists():
+        init_db()
+        _SCHEMA_READY.add(key)
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
     # SQLite не проверяет внешние ключи, пока это не включено для соединения
