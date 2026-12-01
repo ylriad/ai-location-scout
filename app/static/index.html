@@ -1945,7 +1945,9 @@
       const locZone = translateZone(loc.zone, currentLang);
       const mapUrl = `https://2gis.kz/search/${encodeURIComponent(loc.address)}`;
       
-      const isPersonal = loc.hasOwnProperty('convenience_score') || loc.hasOwnProperty('directions_url');
+      // Сервер возвращает все поля LocationResult, у коммерческих объектов они равны null,
+      // поэтому тип карточки определяется по значению, а не по наличию ключа.
+      const isPersonal = (loc.convenience_score ?? null) !== null || (loc.directions_url ?? null) !== null;
 
       if (isPersonal) {
         const isLocked = loc.convenience_score === 'locked';
