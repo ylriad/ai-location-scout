@@ -17,7 +17,7 @@ curl -fsSL https://get.docker.com | sh
 git clone https://github.com/ylriad/ai-location-scout.git
 cd ai-location-scout
 cp .env.example .env
-nano .env        # TWOGIS_API_KEY, ANTHROPIC_API_KEY, APIFY_API_TOKEN, JWT_SECRET
+nano .env        # JWT_SECRET, TWOGIS_API_KEY, ANTHROPIC_API_KEY (остальное — по желанию)
 ```
 `JWT_SECRET` — любая длинная случайная строка, например вывод `openssl rand -hex 32`.
 
