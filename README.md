@@ -1,5 +1,7 @@
 # 🏙️ AI Business & Residential Location Scout
 
+> 🇷🇺 **Инструкция по установке, запуску и развёртыванию на русском языке — [INSTALL.md](INSTALL.md).**
+
 > 📖 **Comprehensive Documentation**: See [PROJECT_OVERVIEW.md](file:///c:/Antigravity/location_scout/PROJECT_OVERVIEW.md) for the full end-to-end breakdown of the current version (v1.0.0), including the Student/Personal Housing Scout, SQLite authentication & demo gating, 2GIS spatial maps, Krisha.kz scraper, and HeadHunter talent sourcing.
 
 An intelligent FastAPI agent that evaluates commercial real-estate and residential housing locations using
