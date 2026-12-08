@@ -1,2457 +1,441 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Location Scout – Find Your Perfect Apartment or Business Site</title>
-  <meta name="description" content="AI-powered rental apartment finder and business location scouting platform for Almaty. Analyze safety, convenience, traffic, and rent." />
+  <title>AI Location Scout</title>
+  <meta name="description" content="AI-powered apartment finder and business location scouting for Almaty." />
+  <meta name="theme-color" content="#0b0c14" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --brand:       #6c63ff;
-      --brand-light: #8b84ff;
-      --brand-dark:  #4a42cc;
-      --accent:      #00d4aa;
-      --accent2:     #ff6b6b;
-      --gold:        #ffd700;
-      --bg:          #08090f;
-      --bg2:         #0d0e1a;
-      --bg3:         #131525;
-      --card:        #161829;
-      --card2:       #1c1f38;
-      --border:      rgba(108,99,255,.18);
-      --text:        #e8e9f5;
-      --muted:       #7b7d9b;
-      --radius:      16px;
-      --shadow:      0 8px 40px rgba(0,0,0,.5);
-    }
-
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    
-    [data-theme="light"] {
-      --bg:          #f4f5f7;
-      --bg2:         #ffffff;
-      --bg3:         #e2e4eb;
-      --card:        #ffffff;
-      --card2:       #f8f9fb;
-      --border:      rgba(108,99,255,.2);
-      --text:        #1d1f2e;
-      --muted:       #6b6d8b;
-      --shadow:      0 8px 40px rgba(0,0,0,.08);
-    }
-    
-    /* Background blobs */
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background:
-        radial-gradient(ellipse 700px 500px at 20% 10%, rgba(108,99,255,.12) 0%, transparent 70%),
-        radial-gradient(ellipse 500px 400px at 80% 80%, rgba(0,212,170,.08) 0%, transparent 70%);
-      pointer-events: none; z-index: 0;
-    }
-
-    /* NAV */
-    nav {
-      position: sticky; top: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 2rem; height: 64px;
-      background: rgba(8,9,15,.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo { display: flex; align-items: center; gap: .6rem; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; text-decoration: none; color: var(--text); }
-    .nav-logo svg { width: 28px; height: 28px; }
-    .nav-badge { background: linear-gradient(135deg, var(--brand), var(--accent)); padding: 3px 10px; border-radius: 20px; font-size: .7rem; font-weight: 600; letter-spacing: .05em; }
-    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: .875rem; font-weight: 500; transition: color .2s; }
-    .nav-links a:hover { color: var(--text); }
-    .btn-login-nav {
-      background: var(--brand); color: #fff; border: none; padding: 6px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
-    }
-    .btn-login-nav:hover { background: var(--brand-light); }
-
-    /* VIEW MANAGEMENT */
-    .app-view { display: none; }
-    .app-view.active { display: block; }
-
-    /* LANDING HERO */
-    .landing-hero {
-      position: relative; z-index: 1;
-      text-align: center;
-      padding: 6rem 1.5rem 3rem;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-    .hero-tag {
-      display: inline-flex; align-items: center; gap: .5rem;
-      background: rgba(108,99,255,.15); border: 1px solid rgba(108,99,255,.3);
-      color: var(--brand-light); padding: 6px 14px; border-radius: 20px;
-      font-size: .8rem; font-weight: 600; letter-spacing: .05em;
-      margin-bottom: 1.5rem;
-    }
-    .landing-hero h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.2rem, 5vw, 3.8rem);
-      font-weight: 800; line-height: 1.15;
-      background: linear-gradient(135deg, #fff 0%, var(--brand-light) 50%, var(--accent) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .landing-hero p {
-      font-size: 1.15rem; color: var(--muted); max-width: 650px; margin: 1.2rem auto 0;
-      line-height: 1.7;
-    }
-    .landing-ctas {
-      display: flex; gap: 1.5rem; justify-content: center; margin-top: 2.5rem; flex-wrap: wrap;
-    }
-    .btn-landing {
-      min-width: 180px; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .btn-landing.primary {
-      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); color: #fff; border: none; box-shadow: 0 4px 24px rgba(108,99,255,0.4);
-    }
-    .btn-landing.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,0.55); }
-    .btn-landing.secondary {
-      background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border);
-    }
-    .btn-landing.secondary:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
-
-    /* DASHBOARD CARD GRID */
-    .dashboard-wrap { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; text-align: center; }
-    .dashboard-title { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
-    .dashboard-subtitle { color: var(--muted); margin-bottom: 3rem; }
-    .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-    @media (max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } }
-    
-    .dash-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 3rem 2rem; text-align: center; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-    }
-    .dash-card:hover { transform: translateY(-5px); border-color: var(--brand); box-shadow: 0 10px 30px rgba(108,99,255,0.25); }
-    .dash-icon { font-size: 3rem; margin-bottom: 1.5rem; }
-    .dash-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 0.6rem; }
-    .dash-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.8rem; flex: 1; }
-
-    /* RENT/BUY TOGGLE SWITCH */
-    .toggle-container {
-      display: flex; align-items: center; justify-content: center; gap: 0.8rem;
-      background: var(--bg2); padding: 0.5rem 1rem; border-radius: 20px;
-      width: fit-content; margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.05);
-    }
-    .toggle-label { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
-    .toggle-label.active { color: var(--brand-light); }
-    .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg3); transition: .3s; border: 1.5px solid var(--border); border-radius: 24px; }
-    .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 4px; bottom: 3.5px; background-color: var(--text); transition: .3s; border-radius: 50%; }
-    input:checked + .slider { background-color: var(--brand); }
-    input:checked + .slider:before { transform: translateX(18px); }
-
-    /* FORM CARD */
-    .form-wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
-    .glass-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 2.5rem; box-shadow: var(--shadow); backdrop-filter: blur(10px); }
-    .form-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.35rem; font-weight: 700; margin-bottom: 1.8rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-    .btn-back { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; text-decoration: none; transition: background 0.2s, color 0.2s; }
-    .btn-back:hover { background: rgba(255,255,255,0.1); color: var(--text); }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
-    .form-group { display: flex; flex-direction: column; gap: .45rem; }
-    .form-group.full { grid-column: 1 / -1; }
-    label { font-size: .8rem; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-    input, select {
-      background: var(--bg2); border: 1.5px solid rgba(255,255,255,.08); color: var(--text); border-radius: 10px; padding: .75rem 1rem; font-size: .95rem; font-family: inherit; width: 100%; transition: border-color .2s, box-shadow .2s; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(108,99,255,.2); }
-    select option { background: var(--bg2); }
-    .range-wrap { display: flex; flex-direction: column; gap: .5rem; }
-    .range-row { display: flex; align-items: center; gap: .8rem; }
-    input[type=range] { flex: 1; height: 6px; appearance: none; background: var(--bg3); border-radius: 3px; padding: 0; border: none; cursor: pointer; }
-    input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); cursor: pointer; box-shadow: 0 0 8px rgba(108,99,255,.6); }
-    .range-val { font-weight: 700; color: var(--brand-light); min-width: 80px; text-align: right; font-size: .95rem; }
-
-    .btn-scout {
-      width: 100%; margin-top: 1.8rem;
-      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
-      color: #fff; border: none; border-radius: 12px;
-      padding: 1rem 2rem; font-size: 1rem; font-weight: 700;
-      cursor: pointer; font-family: inherit;
-      display: flex; align-items: center; justify-content: center; gap: .6rem;
-      transition: transform .15s, box-shadow .15s, filter .15s;
-      letter-spacing: .02em;
-      box-shadow: 0 4px 24px rgba(108,99,255,.4);
-    }
-    .btn-scout:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,.55); filter: brightness(1.1); }
-    .btn-scout:active { transform: translateY(0); }
-    .btn-scout:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-
-    /* AUTH CARD & LAYOUT */
-    .auth-wrap { max-width: 480px; margin: 4rem auto; padding: 0 1.5rem; }
-    .auth-toggle-link { text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--muted); }
-    .auth-toggle-link a { color: var(--brand-light); text-decoration: none; font-weight: 600; }
-    .auth-toggle-link a:hover { text-decoration: underline; }
-    .consent-group { display: flex; align-items: flex-start; gap: 0.7rem; margin-top: 0.5rem; }
-    .consent-group input[type="checkbox"] { width: auto; margin-top: 0.2rem; cursor: pointer; }
-    .consent-group label { text-transform: none; font-weight: 500; font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
-
-    /* DEMO MODE LIMIT BANNER */
-    .demo-banner {
-      background: linear-gradient(135deg, rgba(255,107,107,.15) 0%, rgba(255,193,7,.15) 100%);
-      border: 1px solid rgba(255,107,107,.3); border-radius: 12px;
-      padding: 1.2rem; text-align: center; color: #fff; font-weight: 600; font-size: 0.95rem;
-      margin-bottom: 2.2rem; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
-      animation: fadeInDown 0.5s ease both;
-    }
-    .demo-banner a { color: var(--brand-light); text-decoration: underline; font-weight: 700; margin-left: 0.3rem; }
-
-    /* ERROR BOX */
-    .error-box {
-      background: rgba(255,107,107,.1); border: 1.5px solid rgba(255,107,107,.25);
-      color: var(--accent2); border-radius: 10px; padding: 1rem;
-      font-size: .88rem; margin-top: 1.5rem; display: none; line-height: 1.4;
-    }
-    .error-box.visible { display: block; }
-
-    /* SPINNER / LOADING */
-    .loading-overlay { display: none; text-align: center; padding: 3rem; }
-    .loading-overlay.visible { display: block; }
-    .spinner {
-      width: 52px; height: 52px; border-radius: 50%;
-      border: 4px solid rgba(108,99,255,.2); border-top-color: var(--brand);
-      animation: spin 1s linear infinite; margin: 0 auto 1.2rem;
-    }
-    .loading-steps { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.5rem; max-width: 320px; margin-left: auto; margin-right: auto; text-align: left; }
-    .step-item {
-      display: flex; align-items: center; gap: .7rem; font-size: .875rem; color: var(--muted);
-      opacity: 0; transform: translateX(-10px); transition: opacity .4s, transform .4s, color .3s;
-    }
-    .step-item.active { opacity: 1; transform: translateX(0); color: var(--text); }
-    .step-item.done { opacity: 1; transform: translateX(0); color: var(--accent); }
-    .step-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-
-    /* RESULTS */
-    #results { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 5rem; display: none; }
-    #results.visible { display: block; }
-    .results-header { text-align: center; margin-bottom: 2.5rem; }
-    .results-header h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; margin-bottom: .5rem; }
-    .results-header p { color: var(--muted); font-size: .95rem; }
-    .results-tabs { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
-    .res-tab { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 0.95rem; font-weight: 600; padding: 0.5rem 1rem; cursor: pointer; position: relative; transition: color 0.2s; }
-    .res-tab:hover { color: var(--text); }
-    .res-tab.active { color: var(--brand-light); }
-    .res-tab.active::after { content: ''; position: absolute; bottom: -11px; left: 0; right: 0; height: 3px; background: var(--brand-light); border-radius: 3px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* LOCATION CARDS */
-    .locations-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem; }
-    .loc-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
-      transition: transform .2s, box-shadow .2s; animation: fadeInUp .5s ease both; position: relative;
-    }
-    .loc-card:hover { transform: translateY(-4px); box-shadow: 0 12px 48px rgba(0,0,0,.5); }
-
-    .loc-header {
-      padding: 1.4rem 1.4rem 1rem; background: linear-gradient(135deg, var(--bg3), var(--card2));
-      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem;
-    }
-    .loc-rank { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; flex-shrink: 0; }
-    .rank-1 { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #000; }
-    .rank-2 { background: linear-gradient(135deg, #c0c0c0, #808080); color: #000; }
-    .rank-3 { background: linear-gradient(135deg, #cd7f32, #8b4513); color: #fff; }
-
-    .loc-name-block { flex: 1; }
-    .loc-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.3; margin-bottom: .2rem; }
-    .loc-address { font-size: .78rem; color: var(--muted); }
-    .loc-badge { padding: 4px 10px; border-radius: 20px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
-    .badge-excellent { background: rgba(0,212,170,.15); color: var(--accent); border: 1px solid rgba(0,212,170,.3); }
-    .badge-good     { background: rgba(108,99,255,.15); color: var(--brand-light); border: 1px solid rgba(108,99,255,.3); }
-    .badge-fair     { background: rgba(255,193,7,.12); color: #ffc107; border: 1px solid rgba(255,193,7,.25); }
-    .badge-poor     { background: rgba(255,107,107,.12); color: var(--accent2); border: 1px solid rgba(255,107,107,.25); }
-
-    .loc-score-big { text-align: center; padding: 1.2rem; border-bottom: 1px solid var(--border); }
-    .score-ring { position: relative; width: 90px; height: 90px; margin: 0 auto .6rem; }
-    .score-ring svg { transform: rotate(-90deg); }
-    .score-ring .track { fill: none; stroke: rgba(255,255,255,.06); stroke-width: 8; }
-    .score-ring .fill  { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.4,0,.2,1); }
-    .score-ring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 800; }
-    .score-label { font-size: .75rem; color: var(--muted); }
-
-    .loc-bars { padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: .8rem; position: relative; }
-    .bar-row { display: flex; flex-direction: column; gap: .3rem; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: .75rem; }
-    .bar-name { color: var(--muted); }
-    .bar-val  { font-weight: 600; }
-    .bar-track { height: 6px; background: rgba(255,255,255,.06); border-radius: 3px; overflow: hidden; }
-    .bar-fill  { height: 100%; border-radius: 3px; transition: width .9s cubic-bezier(.4,0,.2,1); width: 0; }
-
-    .loc-roi { padding: 1.2rem 1.4rem; display: grid; gap: .8rem; border-bottom: 1px solid var(--border); }
-    .roi-item { background: var(--bg2); border-radius: 10px; padding: .7rem .9rem; }
-    .roi-lbl { font-size: .7rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: .25rem; }
-    .roi-val { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; }
-    .roi-positive { color: var(--accent); }
-    .roi-negative { color: var(--accent2); }
-
-    .loc-details { padding: 1rem 1.4rem; display: flex; gap: .6rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
-    .detail-chip { display: flex; align-items: center; gap: .35rem; background: var(--bg2); border-radius: 8px; padding: 4px 9px; font-size: .75rem; color: var(--muted); }
-    .detail-chip span { font-weight: 600; color: var(--text); }
-
-    /* LOCK SCREEN overlay for demo mode */
-    .locked-overlay {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(13, 14, 26, 0.95);
-      border-radius: 0 0 20px 20px;
-    }
-
-    /* MAP STRIP */
-    .map-link {
-      display: flex; align-items: center; justify-content: center; gap: .4rem;
-      margin: .6rem 1.4rem 1.2rem; background: var(--bg3); border: 1px solid var(--border);
-      border-radius: 10px; padding: .6rem; color: var(--muted); text-decoration: none; font-size: .8rem;
-      transition: background .2s, color .2s;
-    }
-    .map-link:hover { background: var(--card2); color: var(--text); }
-
-    /* REPORT SECTION */
-    .report-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-top: 2.5rem; }
-    .report-header { padding: 1.4rem 1.8rem; background: var(--card2); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; }
-    .report-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: .5rem; }
-    .report-source { font-size: .75rem; color: var(--muted); }
-    .source-claude { color: var(--accent); }
-    .report-body { padding: 2rem 1.8rem; line-height: 1.8; font-size: .92rem; max-height: 600px; overflow-y: auto; }
-    .report-body::-webkit-scrollbar { width: 6px; }
-    .report-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-    
-    /* Markdown Styles */
-    .report-body h1, .report-body h2 { font-family: 'Space Grotesk', sans-serif; margin: 1.4rem 0 .6rem; }
-    .report-body h1 { font-size: 1.3rem; color: var(--brand-light); }
-    .report-body h2 { font-size: 1.05rem; color: var(--accent); }
-    .report-body h3 { font-size: .95rem; color: #fff; margin: 1rem 0 .4rem; }
-    .report-body p  { margin-bottom: .8rem; color: var(--muted); }
-    .report-body ul, .report-body ol { padding-left: 1.5rem; margin-bottom: .8rem; }
-    .report-body li { color: var(--muted); margin-bottom: .3rem; }
-    .report-body ul li::marker { color: var(--brand-light); }
-    .report-body table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: .85rem; }
-    .report-body th, .report-body td { padding: .5rem .75rem; border: 1px solid var(--border); }
-    .report-body th { background: var(--bg3); color: var(--text); font-weight: 600; text-align: left; }
-    .report-body td { color: var(--muted); }
-
-    /* KRISHA REAL MARKET DATA */
-    .krisha-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
-    .krisha-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .krisha-price { font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--accent); }
-    .krisha-title { font-size: 0.88rem; font-weight: 600; line-height: 1.4; }
-    .krisha-address { font-size: 0.78rem; color: var(--muted); }
-    .krisha-link { display: inline-block; margin-top: auto; color: var(--brand-light); text-decoration: none; font-size: 0.8rem; font-weight: 700; }
-    .krisha-link:hover { text-decoration: underline; }
-
-    /* FAVORITES MODAL & BUTTON */
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 1000;
-      background: rgba(8,9,15,.85); backdrop-filter: blur(10px);
-      display: none; align-items: center; justify-content: center; padding: 2rem;
-    }
-    .modal-overlay.visible { display: flex; animation: fadeInDown .3s ease; }
-    .modal-content { width: 100%; max-width: 1100px; max-height: 90vh; overflow-y: auto; padding: 2.5rem; position: relative; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
-    .btn-close { background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; transition: color .2s; }
-    .btn-close:hover { color: var(--accent2); }
-
-    .btn-fav {
-      background: rgba(255,255,255,.05); border: 1px solid var(--border);
-      color: var(--muted); border-radius: 8px; padding: 8px 12px;
-      font-size: .8rem; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: .4rem;
-      transition: all .2s; margin: 0 1.4rem 1.2rem;
-    }
-    .btn-fav:hover { background: rgba(255,215,0,.1); border-color: rgba(255,215,0,.3); color: var(--gold); }
-    .btn-fav.active { background: rgba(255,215,0,.15); border-color: var(--gold); color: var(--gold); }
-
-    footer { text-align: center; padding: 3rem 1.5rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); margin-top: 4rem; }
-
-    /* ANIMATIONS */
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-  </style>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    // Apply the saved theme before first paint to avoid a flash of the wrong theme.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('scout_theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/app.css?v=3" />
 </head>
 <body>
 
-  <!-- HEADER NAVIGATION -->
-  <nav>
-    <a href="#" class="nav-logo" onclick="goHome(); return false;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <path d="M12 2L2 22h20L12 2z"/>
-      </svg>
-      <span>AI Location Scout</span>
-      <span class="nav-badge">V2.0</span>
-    </a>
-    <div class="nav-links">
-      
-      <select id="langSwitcher" onchange="changeLang(this.value)" style="background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:0.8rem;outline:none;cursor:pointer;">
-        <option value="en">EN</option>
-        <option value="ru">RU</option>
-        <option value="kk">KZ</option>
-      </select>
-      <button id="themeSwitcher" onclick="toggleTheme()" style="background:none;border:none;cursor:pointer;font-size:1.1rem;" title="Toggle Light/Dark Theme">🌓</button>
-      <a href="#" id="navFavoritesBtn" style="display:none;">⭐ Favorites (<span id="favCount">0</span>)</a>
-      <span id="navUserStatus">
-        <button class="btn-login-nav" onclick="showAuthView()">Sign In</button>
-      </span>
-    </div>
-  </nav>
+  <!-- Shared icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="9" fill="#5b52f0"/>
+      <path d="M16 26s-6.75-6-6.75-11.25a6.75 6.75 0 0 1 13.5 0C22.75 20 16 26 16 26z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M16 11.1l.98 2.67 2.67.98-2.67.98L16 18.4l-.98-2.67-2.67-.98 2.67-.98z" fill="#fff"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol>
+    <symbol id="i-star-fill" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.6 1.4L21 19l-1.4.6L19 21l-.6-1.4L17 19l1.4-.6z"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  </svg>
 
-  <main>
-    <!-- 1. LANDING PAGE VIEW -->
-    <div id="view-landing" class="app-view active">
-      <div class="landing-hero">
-        <div class="hero-tag">✨ Newly Redesigned two-sided platform</div>
-        <h1>Find Your Apartment or Business Site in Minutes</h1>
-        <p>Student housing near Almaty campuses or commercial market selection powered by deep-mapping algorithms and real listings.</p>
-        <div class="landing-ctas">
-          <button class="btn-landing primary" onclick="enterDemoMode()">Try the Demo</button>
-          <button class="btn-landing secondary" onclick="showAuthView()">Sign In / Register</button>
-        </div>
-      </div>
-    </div>
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#/" class="brand" id="brandLink" aria-label="AI Location Scout">
+        <svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>
+        <span class="brand-text-full">AI Location Scout</span>
+      </a>
 
-    <!-- 2. AUTHENTICATION VIEW -->
-    <div id="view-auth" class="app-view">
-      <div class="auth-wrap glass-card">
-        <div class="form-title">
-          <span id="authCardTitle">Sign In</span>
-          <button class="btn-back" onclick="goHome()">Back</button>
+      <nav class="main-nav" id="mainNav" aria-label="Main" hidden>
+        <a href="#/apartments" data-nav="apartments"><span data-i18n="nav_apartments">Apartments</span></a>
+        <a href="#/business" data-nav="business"><span data-i18n="nav_business">Business</span></a>
+        <a href="#/favorites" data-nav="favorites" id="navFavorites" hidden>
+          <span data-i18n="nav_favorites">Favorites</span><span class="nav-count" id="favCount">0</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="lang_label">
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+          <button type="button" data-lang="kk" aria-pressed="false">KZ</button>
         </div>
-        <form id="authForm">
-          <div class="form-grid" style="grid-template-columns: 1fr;">
-            <div class="form-group" id="authNameGroup" style="display: none;">
-              <label>Full Name</label>
-              <input type="text" id="auth_name" placeholder="Aliya Nurlanova">
-            </div>
-            <div class="form-group" id="authPhoneGroup" style="display: none;">
-              <label>Phone Number</label>
-              <input type="text" id="auth_phone" placeholder="+7 707 111 22 33">
-            </div>
-            <div class="form-group">
-              <label>Email Address</label>
-              <input type="email" id="auth_email" placeholder="example@kbtu.kz" required>
-            </div>
-            <div class="form-group">
-              <label>Password</label>
-              <input type="password" id="auth_password" placeholder="••••••••" required>
-            </div>
-            <div class="consent-group" id="authConsentGroup" style="display: none;">
-              <input type="checkbox" id="auth_consent">
-              <label for="auth_consent">I consent to the processing of personal data for location scouting purposes.</label>
-            </div>
-          </div>
-          <button type="submit" class="btn-scout" id="authBtn">Proceed</button>
-        </form>
-        <div class="error-box" id="authErrorBox"></div>
-        <div class="auth-toggle-link">
-          <span id="authToggleText">Don't have an account?</span>
-          <a href="#" id="authToggleBtn" onclick="toggleAuthMode(); return false;">Register Now</a>
-        </div>
+        <button class="icon-btn" id="themeBtn" type="button" data-i18n-aria="theme_toggle" data-i18n-title="theme_toggle">
+          <svg class="theme-icon-dark"><use href="#i-moon"/></svg>
+          <svg class="theme-icon-light" hidden><use href="#i-sun"/></svg>
+        </button>
+        <span class="header-divider" id="headerDivider" hidden></span>
+        <div id="authArea"></div>
       </div>
     </div>
+  </header>
 
-    <!-- 3. CHOICE DASHBOARD VIEW -->
-    <div id="view-dashboard" class="app-view">
-      <div class="dashboard-wrap">
-        <h2 class="dashboard-title">Welcome to AI Location Scout</h2>
-        <p class="dashboard-subtitle">Select the flow that matches your goals today.</p>
-        <div class="dashboard-grid">
-          <!-- CARD A: STUDENT / PERSONAL -->
-          <div class="dash-card">
-            <div class="dash-icon">🎓</div>
-            <h3>For Students & Renters</h3>
-            <p>Find residential apartments near your university, geocode commutes, and score neighborhood convenience, safety, and entertainment.</p>
-            
-            <div class="toggle-container" onclick="event.stopPropagation()">
-              <span class="toggle-label active" id="lbl-personal-rent">Rent</span>
-              <label class="switch">
-                <input type="checkbox" id="toggle-personal-mode" onchange="toggleRentBuyLabels('personal')">
-                <span class="slider round"></span>
-              </label>
-              <span class="toggle-label" id="lbl-personal-buy">Buy</span>
-            </div>
-            
-            <button class="btn-scout" style="margin-top: auto; padding: 0.75rem;" onclick="launchPersonalSearch()">Scout Apartments</button>
-          </div>
+  <main id="app">
 
-          <!-- CARD B: BUSINESS SITE SCOUT -->
-          <div class="dash-card">
-            <div class="dash-icon">💼</div>
-            <h3>For Businesses & Retail</h3>
-            <p>Scout commercial sites. Calculate foot-traffic indices, run spatial competitor gap analyses, check rent feasibility, and estimate profits.</p>
-            
-            <div class="toggle-container" onclick="event.stopPropagation()">
-              <span class="toggle-label active" id="lbl-business-rent">Rent</span>
-              <label class="switch">
-                <input type="checkbox" id="toggle-business-mode" onchange="toggleRentBuyLabels('business')">
-                <span class="slider round"></span>
-              </label>
-              <span class="toggle-label" id="lbl-business-buy">Buy</span>
-            </div>
-            
-            <button class="btn-scout" style="margin-top: auto; padding: 0.75rem;" onclick="launchBusinessSearch()">Scout Locations</button>
+    <!-- ── Landing ───────────────────────────────────────────────────────── -->
+    <section class="page" data-page="landing">
+      <div class="container">
+        <div class="hero">
+          <svg class="hero-mark" aria-hidden="true"><use href="#logo"/></svg>
+          <h1><span data-i18n="hero_title_1">Find the right place</span> <span class="accent" data-i18n="hero_title_2">for living or business</span></h1>
+          <p class="lead" data-i18n="hero_lead">Apartments near your campus or commercial sites in Almaty — ranked with real listings, 2GIS data and an AI report.</p>
+
+          <div class="entry">
+            <a href="#/register" class="entry-option primary">
+              <span class="entry-icon"><svg><use href="#i-user-plus"/></svg></span>
+              <span class="entry-title"><span data-i18n="entry_register">Create account</span><svg><use href="#i-arrow-right"/></svg></span>
+              <span class="entry-desc" data-i18n="entry_register_desc">Full results, AI reports and saved favorites.</span>
+            </a>
+            <a href="#/login" class="entry-option">
+              <span class="entry-icon"><svg><use href="#i-login"/></svg></span>
+              <span class="entry-title"><span data-i18n="entry_login">Sign in</span><svg><use href="#i-arrow-right"/></svg></span>
+              <span class="entry-desc" data-i18n="entry_login_desc">Already have an account? Continue where you left off.</span>
+            </a>
+            <button type="button" class="entry-option" id="demoEntry">
+              <span class="entry-icon"><svg><use href="#i-play"/></svg></span>
+              <span class="entry-title"><span data-i18n="entry_demo">Try the demo</span><svg><use href="#i-arrow-right"/></svg></span>
+              <span class="entry-desc" data-i18n="entry_demo_desc">No sign-up: one free search with limited details.</span>
+            </button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- 4. BUSINESS SEARCH FORM VIEW -->
-    <div id="view-search-business" class="app-view">
-      <div class="form-wrap glass-card">
-        <div class="form-title">
-          <span>Scout Commercial Locations (<span id="spanBusinessMode">Rent</span>)</span>
-          <button class="btn-back" onclick="showView('view-dashboard')">Back</button>
-        </div>
-        <form id="scoutForm">
-          <input type="hidden" id="business_rent_buy" value="rent">
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Business Category</label>
-              <select id="business_type" name="business_type">
-                <option value="coffee shop">☕ Coffee Shop</option>
-                <option value="restaurant">🍔 Restaurant</option>
-                <option value="gym">💪 Gym</option>
-                <option value="salon">💅 Beauty Salon</option>
-                <option value="retail">🛍️ Retail Store</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>City</label>
-              <select id="city" name="city">
-                <option value="Almaty">Almaty</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Min Area Size (m²)</label>
-              <select id="area_size" name="area_size">
-                <option value="20">Small (20-49 m²)</option>
-                <option value="50" selected>Medium (50-99 m²)</option>
-                <option value="100">Large (100-199 m²)</option>
-                <option value="200">Extra Large (200+ m²)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Monthly Budget (KZT)</label>
-              <div class="range-wrap">
-                <div class="range-row">
-                  <input type="range" id="budget" name="budget" min="100000" max="15000000" step="50000" value="4000000" />
-                  <div class="range-val" id="budgetVal">4 000 000 〒</div>
-                </div>
-              </div>
-            </div>
-            <div class="form-group full">
-              <label>Number of Top Locations</label>
-              <div class="range-wrap">
-                <div class="range-row">
-                  <input type="range" id="top_n" name="top_n" min="1" max="5" step="1" value="3" />
-                  <div class="range-val" id="topNVal">3 locations</div>
-                </div>
-              </div>
-            </div>
+        <div class="features">
+          <div class="card feature">
+            <span class="feature-icon"><svg><use href="#i-home"/></svg></span>
+            <h3 data-i18n="feat1_title">Apartments near campus</h3>
+            <p data-i18n="feat1_desc">Commute distance, convenience, safety and leisure around each listing.</p>
           </div>
-          <button type="submit" class="btn-scout" id="scoutBtn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            Scout Locations
-          </button>
-        </form>
-        <div class="error-box" id="errorBox"></div>
-      </div>
-    </div>
-
-    <!-- 5. PERSONAL SEARCH FORM VIEW -->
-    <div id="view-search-personal" class="app-view">
-      <div class="form-wrap glass-card">
-        <div class="form-title">
-          <span>Find Apartment Near University (<span id="spanPersonalMode">Rent</span>)</span>
-          <button class="btn-back" onclick="showView('view-dashboard')">Back</button>
-        </div>
-        <form id="personalScoutForm">
-          <input type="hidden" id="personal_rent_buy" value="rent">
-          <div class="form-grid">
-            <div class="form-group full">
-              <label>Campus Destination or Landmark</label>
-              <input type="text" id="personal_destination" placeholder="e.g. KBTU, Almaty or Satbayev University" required value="KBTU, Almaty">
-            </div>
-            <div class="form-group">
-              <label>Min Price (KZT)</label>
-              <input type="number" id="personal_price_min" value="150000" min="0">
-            </div>
-            <div class="form-group">
-              <label>Max Price (KZT)</label>
-              <input type="number" id="personal_price_max" value="450000" min="0">
-            </div>
-            <div class="form-group">
-              <label>City</label>
-              <select id="personal_city">
-                <option value="Almaty">Almaty</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Ideal Area (m²)</label>
-              <select id="personal_area_size">
-                <option value="20">Small (20-49 m²)</option>
-                <option value="50" selected>Medium (50-99 m²)</option>
-                <option value="100">Large (100-199 m²)</option>
-                <option value="200">Extra Large (200+ m²)</option>
-              </select>
-            </div>
-            <div class="form-group full">
-              <label>Number of Top Locations</label>
-              <div class="range-wrap">
-                <div class="range-row">
-                  <input type="range" id="personal_top_n" min="1" max="5" step="1" value="3" />
-                  <div class="range-val" id="personalTopNVal">3 locations</div>
-                </div>
-              </div>
-            </div>
+          <div class="card feature">
+            <span class="feature-icon"><svg><use href="#i-chart"/></svg></span>
+            <h3 data-i18n="feat2_title">Business site analytics</h3>
+            <p data-i18n="feat2_desc">Foot traffic, competitors, rent and a profit estimate for every site.</p>
           </div>
-          <button type="submit" class="btn-scout" id="personalScoutBtn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            Find Housing
-          </button>
-        </form>
-        <div class="error-box" id="personalErrorBox"></div>
-      </div>
-    </div>
-
-    <!-- LOADING OVERLAY -->
-    <div class="loading-overlay" id="loadingOverlay">
-      <div class="spinner"></div>
-      <p style="font-size:1rem;font-weight:600;color:var(--text)" id="loadingTitle">Scouting locations…</p>
-      <p style="font-size:.85rem;color:var(--muted);margin-top:.3rem">Gathering live listings and evaluating neighborhood variables</p>
-      <div class="loading-steps">
-        <div class="step-item" id="step1"><div class="step-dot"></div>Fetching metrics</div>
-        <div class="step-item" id="step2"><div class="step-dot"></div>Querying mapping records</div>
-        <div class="step-item" id="step3"><div class="step-dot"></div>Estimating pricing curves</div>
-        <div class="step-item" id="step4"><div class="step-dot"></div>Calculating scoring formulas</div>
-        <div class="step-item" id="step5"><div class="step-dot"></div>Formatting presentation report</div>
-      </div>
-    </div>
-
-    <!-- RESULTS SECTION -->
-    <section id="results">
-      <!-- Demo mode persistent banner -->
-      <div class="demo-banner" id="demoBanner" style="display: none;">
-        🔒 Demo Mode: Showing 1 test location with locked detail scoring. 
-        <a href="#" onclick="showAuthView(); return false;">Create an account to unlock all results.</a>
-      </div>
-
-      <div class="results-header">
-        <h2 id="resultsTitle">Top Locations</h2>
-        <p id="resultsSubtitle"></p>
-      </div>
-      <div class="results-tabs" id="resultsTabs">
-        <button class="res-tab active" id="tabLocations" data-tab="locationsTabPanel">📍 Scouted Locations</button>
-        <button class="res-tab" id="tabWorkers" data-tab="workersTabPanel">🧑‍💼 Find Workers</button>
-      </div>
-
-      <!-- Locations Panel -->
-      <div id="locationsTabPanel" class="tab-panel active">
-        <div class="locations-grid" id="locationsGrid"></div>
-
-        <div class="report-card" id="aiReportCard">
-          <div class="report-header">
-            <div class="report-title">🤖 AI Location Assessment</div>
-            <div class="report-source source-claude">Claude Model Report</div>
-          </div>
-          <div class="report-body" id="reportContent"></div>
-        </div>
-
-        <div class="report-card" id="krishaCard" style="margin-top:2.5rem; display:none;">
-          <div class="report-header">
-            <div class="report-title">🏢 Live Listings from Krisha.kz</div>
-            <div class="report-source">🇰🇿 Real Market Data</div>
-          </div>
-          <div class="report-body">
-            <div class="spinner krisha-spinner" id="krishaSpinner" style="display:none; margin:1.2rem auto;"></div>
-            <div class="krisha-grid" id="krishaGrid"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Workers Panel -->
-      <div id="workersTabPanel" class="tab-panel">
-        <div class="report-card">
-          <div class="report-header">
-            <div class="report-title">🧑‍💼 Top Local Candidates</div>
-            <div class="report-source">📄 Parsed HeadHunter.kz Database</div>
-          </div>
-          <div class="report-body">
-            <div class="spinner krisha-spinner" id="workersSpinner" style="display:none; margin:1.2rem auto;"></div>
-            <div id="workersBody"></div>
+          <div class="card feature">
+            <span class="feature-icon"><svg><use href="#i-sparkle"/></svg></span>
+            <h3 data-i18n="feat3_title">AI report</h3>
+            <p data-i18n="feat3_desc">A clear written summary of the best options in your language.</p>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- ── Auth (login / register) ───────────────────────────────────────── -->
+    <section class="page" data-page="auth">
+      <div class="auth-wrap">
+        <div class="card auth-card">
+          <div class="auth-head">
+            <svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>
+            <h1 id="authTitle"></h1>
+            <p id="authSubtitle"></p>
+          </div>
+          <form id="authForm" novalidate>
+            <div class="form-grid one">
+              <div class="field" data-register-only>
+                <label for="auth_name" data-i18n="label_name">Full name</label>
+                <input class="input" type="text" id="auth_name" autocomplete="name" data-i18n-placeholder="ph_name" />
+              </div>
+              <div class="field" data-register-only>
+                <label for="auth_phone" data-i18n="label_phone">Phone number</label>
+                <input class="input" type="tel" id="auth_phone" autocomplete="tel" placeholder="+7 707 111 22 33" />
+              </div>
+              <div class="field">
+                <label for="auth_email" data-i18n="label_email">Email</label>
+                <input class="input" type="email" id="auth_email" autocomplete="email" placeholder="name@example.com" required />
+              </div>
+              <div class="field">
+                <label for="auth_password" data-i18n="label_password">Password</label>
+                <input class="input" type="password" id="auth_password" autocomplete="current-password" placeholder="••••••••" required />
+                <span class="field-hint" data-register-only data-i18n="hint_password">At least 6 characters.</span>
+              </div>
+              <label class="check" data-register-only>
+                <input type="checkbox" id="auth_terms" />
+                <span id="termsCheckText"></span>
+              </label>
+              <label class="check" data-register-only>
+                <input type="checkbox" id="auth_consent" />
+                <span id="consentCheckText"></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="authBtn"></button>
+            </div>
+          </form>
+          <div class="alert alert-error" id="authError" role="alert" hidden></div>
+          <div class="auth-switch">
+            <span id="authSwitchText"></span>
+            <a href="#/register" id="authSwitchLink"></a>
+          </div>
+          <div class="auth-demo">
+            <button type="button" class="btn-link" id="authDemoBtn" data-i18n="auth_or_demo">or try the demo without an account</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Dashboard ─────────────────────────────────────────────────────── -->
+    <section class="page" data-page="dashboard">
+      <div class="container page-pad">
+        <div class="page-head">
+          <h1 class="page-title" data-i18n="dash_title">What are you looking for?</h1>
+          <p class="page-sub" data-i18n="dash_sub">Choose a direction — you can switch at any time from the header.</p>
+        </div>
+        <div class="alert alert-warn" id="demoNotice" hidden style="margin:0 0 1.4rem;">
+          <svg><use href="#i-info"/></svg>
+          <div class="alert-body"><span data-i18n="demo_notice">Demo mode: one free search, only the top result and with some details hidden.</span>
+            <a href="#/register" data-i18n="demo_notice_cta">Create a free account</a></div>
+        </div>
+        <div class="flow-grid">
+          <div class="card flow-card">
+            <span class="flow-icon"><svg><use href="#i-home"/></svg></span>
+            <h2 data-i18n="flow_apt_title">Apartments</h2>
+            <p data-i18n="flow_apt_desc">Find an apartment near your university or any landmark. We score commute, convenience, safety and leisure.</p>
+            <div class="flow-foot">
+              <div class="segmented" data-mode-for="personal">
+                <button type="button" data-mode="rent" aria-pressed="true" data-i18n="mode_rent">Rent</button>
+                <button type="button" data-mode="buy" aria-pressed="false" data-i18n="mode_buy">Buy</button>
+              </div>
+              <a href="#/apartments" class="btn btn-primary"><span data-i18n="btn_continue">Continue</span><svg><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <div class="card flow-card">
+            <span class="flow-icon"><svg><use href="#i-briefcase"/></svg></span>
+            <h2 data-i18n="flow_biz_title">Business site</h2>
+            <p data-i18n="flow_biz_desc">Pick a commercial space: foot traffic, competitors, rent and an estimate of profit and ROI.</p>
+            <div class="flow-foot">
+              <div class="segmented" data-mode-for="business">
+                <button type="button" data-mode="rent" aria-pressed="true" data-i18n="mode_rent">Rent</button>
+                <button type="button" data-mode="buy" aria-pressed="false" data-i18n="mode_buy">Buy</button>
+              </div>
+              <a href="#/business" class="btn btn-primary"><span data-i18n="btn_continue">Continue</span><svg><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Apartment search form ─────────────────────────────────────────── -->
+    <section class="page" data-page="apartments">
+      <div class="container-narrow page-pad">
+        <div class="page-head">
+          <a href="#/app" class="btn-back"><svg><use href="#i-arrow-left"/></svg><span data-i18n="btn_back">Back</span></a>
+          <h1 class="page-title" data-i18n="apt_form_title">Find an apartment</h1>
+          <p class="page-sub" data-i18n="apt_form_sub">Tell us where you need to get to and your budget.</p>
+        </div>
+        <div class="card card-pad">
+          <form id="personalForm">
+            <div class="form-grid">
+              <div class="field full">
+                <span class="field-label" data-i18n="label_deal">Deal type</span>
+                <div class="segmented" data-mode-for="personal">
+                  <button type="button" data-mode="rent" aria-pressed="true" data-i18n="mode_rent">Rent</button>
+                  <button type="button" data-mode="buy" aria-pressed="false" data-i18n="mode_buy">Buy</button>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="p_destination" data-i18n="label_destination">University or landmark</label>
+                <input class="input" type="text" id="p_destination" value="KBTU, Almaty" required data-i18n-placeholder="ph_destination" />
+              </div>
+              <div class="field">
+                <label for="p_price_min" data-i18n="label_price_min">Min price, KZT</label>
+                <input class="input" type="number" id="p_price_min" value="150000" min="0" step="1000" />
+              </div>
+              <div class="field">
+                <label for="p_price_max" data-i18n="label_price_max">Max price, KZT</label>
+                <input class="input" type="number" id="p_price_max" value="450000" min="0" step="1000" />
+              </div>
+              <div class="field">
+                <label for="p_city" data-i18n="label_city">City</label>
+                <select class="input" id="p_city"><option value="Almaty" data-i18n="city_almaty">Almaty</option></select>
+              </div>
+              <div class="field">
+                <label for="p_area" data-i18n="label_area">Area</label>
+                <select class="input" id="p_area">
+                  <option value="20" data-i18n="area_s">Small (20–49 m²)</option>
+                  <option value="50" selected data-i18n="area_m">Medium (50–99 m²)</option>
+                  <option value="100" data-i18n="area_l">Large (100–199 m²)</option>
+                  <option value="200" data-i18n="area_xl">Extra large (200+ m²)</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="p_top_n" data-i18n="label_top_n">How many options to show</label>
+                <div class="range-row">
+                  <input type="range" id="p_top_n" min="1" max="5" step="1" value="3" />
+                  <span class="range-val" id="p_top_n_val"></span>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="personalBtn">
+                <svg><use href="#i-search"/></svg><span data-i18n="btn_find_apt">Find apartments</span>
+              </button>
+            </div>
+          </form>
+          <div class="loading" id="personalLoading" hidden></div>
+          <div class="alert alert-error" id="personalError" role="alert" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Business search form ──────────────────────────────────────────── -->
+    <section class="page" data-page="business">
+      <div class="container-narrow page-pad">
+        <div class="page-head">
+          <a href="#/app" class="btn-back"><svg><use href="#i-arrow-left"/></svg><span data-i18n="btn_back">Back</span></a>
+          <h1 class="page-title" data-i18n="biz_form_title">Find a business site</h1>
+          <p class="page-sub" data-i18n="biz_form_sub">Choose the type of business, size and monthly budget.</p>
+        </div>
+        <div class="card card-pad">
+          <form id="businessForm">
+            <div class="form-grid">
+              <div class="field full">
+                <span class="field-label" data-i18n="label_deal">Deal type</span>
+                <div class="segmented" data-mode-for="business">
+                  <button type="button" data-mode="rent" aria-pressed="true" data-i18n="mode_rent">Rent</button>
+                  <button type="button" data-mode="buy" aria-pressed="false" data-i18n="mode_buy">Buy</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="b_type" data-i18n="label_biz_type">Business type</label>
+                <select class="input" id="b_type">
+                  <option value="coffee shop" data-i18n="biz_coffee">Coffee shop</option>
+                  <option value="restaurant" data-i18n="biz_restaurant">Restaurant</option>
+                  <option value="gym" data-i18n="biz_gym">Gym</option>
+                  <option value="salon" data-i18n="biz_salon">Beauty salon</option>
+                  <option value="retail" data-i18n="biz_retail">Retail store</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="b_city" data-i18n="label_city">City</label>
+                <select class="input" id="b_city"><option value="Almaty" data-i18n="city_almaty">Almaty</option></select>
+              </div>
+              <div class="field full">
+                <label for="b_area" data-i18n="label_area_min">Minimum area</label>
+                <select class="input" id="b_area">
+                  <option value="20" data-i18n="area_s">Small (20–49 m²)</option>
+                  <option value="50" selected data-i18n="area_m">Medium (50–99 m²)</option>
+                  <option value="100" data-i18n="area_l">Large (100–199 m²)</option>
+                  <option value="200" data-i18n="area_xl">Extra large (200+ m²)</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="b_budget" data-i18n="label_budget">Monthly budget</label>
+                <div class="range-row">
+                  <input type="range" id="b_budget" min="100000" max="15000000" step="50000" value="4000000" />
+                  <span class="range-val" id="b_budget_val"></span>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="b_top_n" data-i18n="label_top_n">How many options to show</label>
+                <div class="range-row">
+                  <input type="range" id="b_top_n" min="1" max="5" step="1" value="3" />
+                  <span class="range-val" id="b_top_n_val"></span>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="businessBtn">
+                <svg><use href="#i-search"/></svg><span data-i18n="btn_find_biz">Find locations</span>
+              </button>
+            </div>
+          </form>
+          <div class="loading" id="businessLoading" hidden></div>
+          <div class="alert alert-error" id="businessError" role="alert" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Results (shared by both flows) ────────────────────────────────── -->
+    <section class="page" data-page="results">
+      <div class="container page-pad" id="resultsRoot"></div>
+    </section>
+
+    <!-- ── Favorites ─────────────────────────────────────────────────────── -->
+    <section class="page" data-page="favorites">
+      <div class="container page-pad">
+        <div class="page-head">
+          <h1 class="page-title" data-i18n="fav_title">Favorites</h1>
+          <p class="page-sub" data-i18n="fav_sub">Places you saved from your searches.</p>
+        </div>
+        <div id="favRoot"></div>
+      </div>
+    </section>
+
+    <!-- ── Legal ─────────────────────────────────────────────────────────── -->
+    <section class="page" data-page="legal">
+      <div class="container page-pad">
+        <div class="legal-layout">
+          <nav class="legal-nav" aria-label="Legal">
+            <a href="#/terms" data-doc="terms" data-i18n="footer_terms">Terms of Use</a>
+            <a href="#/privacy" data-doc="privacy" data-i18n="footer_privacy">Privacy Policy</a>
+            <a href="#/consent" data-doc="consent" data-i18n="footer_consent">Personal data consent</a>
+          </nav>
+          <article class="card legal-doc" id="legalDoc"></article>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- SAVED FAVORITES MODAL -->
-  <div class="modal-overlay" id="favModal">
-    <div class="modal-content glass-card">
-      <div class="modal-header">
-        <h2 style="font-family:'Space Grotesk'; font-size:1.5rem;">⭐ Saved Favorites</h2>
-        <button class="btn-close" id="closeFavBtn">✕</button>
+  <!-- ── Footer ──────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#/" class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg><span>AI Location Scout</span></a>
+        <p data-i18n="footer_tagline">Data-driven search for apartments and business sites in Almaty.</p>
       </div>
-      <div class="locations-grid" id="favGrid" style="margin-top: 1.5rem;"></div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_product">Product</h4>
+        <a href="#/apartments" data-i18n="nav_apartments">Apartments</a>
+        <a href="#/business" data-i18n="nav_business">Business</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_legal">Legal</h4>
+        <a href="#/terms" data-i18n="footer_terms">Terms of Use</a>
+        <a href="#/privacy" data-i18n="footer_privacy">Privacy Policy</a>
+        <a href="#/consent" data-i18n="footer_consent">Personal data consent</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_contact">Contact</h4>
+        <a href="#" id="footerEmail"></a>
+        <a href="/docs" target="_blank" rel="noopener" data-i18n="footer_api">API documentation</a>
+      </div>
     </div>
-  </div>
-
-  <footer>
-    <p>AI Location Scout platform · Powered by FastAPI & SQLite</p>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> AI Location Scout</span>
+      <span data-i18n="footer_disclaimer">Estimates are for information only and are not investment advice. Data: Krisha.kz, 2GIS, HeadHunter.</span>
+    </div>
   </footer>
 
-  <script>
-    // ── Global State ──────────────────────────────────────────────────────────
-    
-    let currentLang = localStorage.getItem('scout_lang') || 'en';
-    let currentTheme = localStorage.getItem('scout_theme');
-    
-    // Theme logic
-    if (!currentTheme) {
-      currentTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    }
-    document.documentElement.setAttribute('data-theme', currentTheme);
-
-    function toggleTheme() {
-      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', currentTheme);
-      localStorage.setItem('scout_theme', currentTheme);
-    }
-
-    
-    const dict = {
-      en: {
-        title: "Find Your Apartment or Business Site in Minutes",
-        subtitle: "Student housing near Almaty campuses or commercial market selection powered by deep-mapping algorithms and real listings.",
-        hero_tag: "✨ Newly Redesigned two-sided platform",
-        btn_demo: "Try the Demo",
-        btn_auth: "Sign In / Register",
-        nav_fav: "Favorites",
-        nav_hi: "Hi",
-        nav_login: "Sign In",
-        nav_logout: "Sign Out",
-        
-        auth_signin_title: "Sign In",
-        auth_register_title: "Create Account",
-        auth_label_name: "Full Name",
-        auth_label_phone: "Phone Number",
-        auth_label_email: "Email Address",
-        auth_label_password: "Password",
-        auth_name_placeholder: "Aliya Nurlanova",
-        auth_phone_placeholder: "+7 707 111 22 33",
-        auth_email_placeholder: "example@kbtu.kz",
-        auth_password_placeholder: "••••••••",
-        auth_consent: "I consent to the processing of personal data for location scouting purposes.",
-        auth_signin_btn: "Sign In",
-        auth_register_btn: "Register",
-        auth_processing: "Processing…",
-        auth_no_account: "Don't have an account?",
-        auth_has_account: "Already have an account?",
-        auth_register_now: "Register Now",
-        auth_signin_now: "Sign In",
-        btn_back: "Back",
-        
-        dashboard_title: "Welcome to AI Location Scout",
-        dashboard_subtitle: "Select the flow that matches your goals today.",
-        card_apt: "For Students & Renters",
-        card_apt_desc: "Find residential apartments near your university, geocode commutes, and score neighborhood convenience, safety, and entertainment.",
-        card_biz: "For Businesses & Retail",
-        card_biz_desc: "Scout commercial sites. Calculate foot-traffic indices, run spatial competitor gap analyses, check rent feasibility, and estimate profits.",
-        toggle_rent: "Rent",
-        toggle_buy: "Buy",
-        btn_scout_apt: "Scout Apartments",
-        btn_scout_biz: "Scout Locations",
-        btn_find_housing: "Find Housing",
-        btn_scouting: "Scouting…",
-        
-        biz_form_title: "Scout Commercial Locations",
-        personal_form_title: "Find Apartment Near University",
-        label_biz: "Business Category",
-        label_city: "City",
-        label_area: "Min Area Size (m²)",
-        label_budget: "Monthly Budget (KZT)",
-        label_top_n: "Number of Top Locations",
-        label_destination: "Campus Destination or Landmark",
-        placeholder_destination: "e.g. KBTU, Almaty or Satbayev University",
-        label_min_price: "Min Price (KZT)",
-        label_max_price: "Max Price (KZT)",
-        label_ideal_area: "Ideal Area (m²)",
-        
-        opt_coffee: "☕ Coffee Shop",
-        opt_rest: "🍔 Restaurant",
-        opt_gym: "💪 Gym",
-        opt_salon: "💅 Beauty Salon",
-        opt_retail: "🛍️ Retail Store",
-        
-        area_small: "Small (20-49 m²)",
-        area_med: "Medium (50-99 m²)",
-        area_large: "Large (100-199 m²)",
-        area_xlarge: "Extra Large (200+ m²)",
-        locations_suffix: "locations",
-        
-        load_biz_title: "Scouting business locations…",
-        load_biz_sub: "Gathering live listings and evaluating neighborhood variables",
-        load_biz_s1: "Fetching physical foot traffic",
-        load_biz_s2: "Resolving OSM competitor maps",
-        load_biz_s3: "Estimating local commercial rents",
-        load_biz_s4: "Calculating scoring formulas",
-        load_biz_s5: "Generating AI business assessment",
-        
-        load_pers_title: "Finding apartments near your destination…",
-        load_pers_sub: "Gathering live listings and evaluating neighborhood variables",
-        load_pers_s1: "Geocoding destination",
-        load_pers_s2: "Fetching apartments from Krisha",
-        load_pers_s3: "Analyzing Convenience & Proximity",
-        load_pers_s4: "Calculating commute distance",
-        load_pers_s5: "Ranking top candidate apartments",
-        
-        demo_banner_text: "🔒 Demo Mode: Showing 1 test location with locked detail scoring.",
-        demo_banner_link: "Create an account to unlock all results.",
-        
-        tab_locations: "Scouted Locations",
-        tab_workers: "Find Workers",
-        ai_report_title: "AI Location Assessment",
-        ai_report_badge: "Claude Model Report",
-        krisha_card_title: "Live Listings from Krisha.kz",
-        krisha_card_badge: "Real Market Data",
-        workers_card_title: "Top Local Candidates",
-        workers_card_badge: "Parsed HeadHunter.kz Database",
-        
-        top_commercial_prefix: "Top scouted commercial sites for",
-        top_apartments_prefix: "Top properties near",
-        in_city: "in",
-        mode_lbl: "Mode",
-        budget_lbl: "Budget",
-        price_range_lbl: "Price range",
-        area_lbl: "Area",
-        evaluated_lbl: "Evaluated",
-        properties_suffix: "properties",
-        apartments_suffix: "apartments",
-        no_results: "Nothing matches these search parameters. Try widening the price range or changing the area.",
-        
-        overall_suitability: "Overall Suitability",
-        overall_score: "Overall Score",
-        district_suffix: "District",
-        bar_convenience: "Convenience Score",
-        bar_safety: "Safety & Family",
-        bar_lifestyle: "Entertainment",
-        bar_traffic: "Foot Traffic Density",
-        bar_competitors: "Competitor Proximity",
-        bar_affordability: "Rent Affordability",
-        bar_demographics: "Demographics Fit",
-        
-        lbl_rent_estimate: "Rent/Price Estimate",
-        lbl_monthly_rent: "Est. Monthly Rent",
-        lbl_monthly_profit: "Est. Monthly Profit",
-        lbl_annual_roi: "Est. Annual ROI",
-        chip_zone: "Zone",
-        chip_commute: "Commute",
-        chip_competitors: "Competitors",
-        btn_save_fav: "Save to Favorites",
-        btn_saved_fav: "Saved",
-        link_map: "🗺️ View Neighborhood on Map ↗",
-        link_directions: "🚗 Get Directions (2GIS) ↗",
-        link_krisha: "🏢 View Listing on Krisha.kz ↗",
-        locked: "Locked",
-        
-        fav_modal_title: "Saved Favorites",
-        fav_empty: "You haven't saved any locations yet.",
-        krisha_empty: "No matching listings found on Krisha.kz.",
-        krisha_error: "Failed to load Krisha.kz data.",
-        krisha_view: "View Details ↗",
-        krisha_price_req: "Price on request",
-        workers_empty: "No candidates found.",
-        workers_error: "Failed to access Headhunter Database.",
-        
-        footer_text: "AI Location Scout platform · Powered by FastAPI & SQLite",
-        alert_auth: "Please sign in or register to save favorites."
-      },
-      ru: {
-        title: "Найдите квартиру или место для бизнеса за минуты",
-        subtitle: "Студенческое жилье рядом с кампусами Алматы или выбор коммерческой недвижимости с помощью алгоритмов глубокого картирования и реальных объявлений.",
-        hero_tag: "✨ Обновленная платформа для двух направлений",
-        btn_demo: "Попробовать Демо",
-        btn_auth: "Войти / Регистрация",
-        nav_fav: "Избранное",
-        nav_hi: "Привет",
-        nav_login: "Войти",
-        nav_logout: "Выйти",
-        
-        auth_signin_title: "Вход в аккаунт",
-        auth_register_title: "Регистрация",
-        auth_label_name: "Полное имя",
-        auth_label_phone: "Номер телефона",
-        auth_label_email: "Электронная почта",
-        auth_label_password: "Пароль",
-        auth_name_placeholder: "Алия Нурланова",
-        auth_phone_placeholder: "+7 707 111 22 33",
-        auth_email_placeholder: "example@kbtu.kz",
-        auth_password_placeholder: "••••••••",
-        auth_consent: "Я согласен на обработку персональных данных для целей подбора локаций.",
-        auth_signin_btn: "Войти",
-        auth_register_btn: "Зарегистрироваться",
-        auth_processing: "Обработка…",
-        auth_no_account: "Нет аккаунта?",
-        auth_has_account: "Уже есть аккаунт?",
-        auth_register_now: "Создать аккаунт",
-        auth_signin_now: "Войти",
-        btn_back: "Назад",
-        
-        dashboard_title: "Добро пожаловать в AI Location Scout",
-        dashboard_subtitle: "Выберите направление для поиска прямо сейчас.",
-        card_apt: "Для Студентов и Арендаторов",
-        card_apt_desc: "Поиск жилых квартир рядом с университетом, расчёт времени в пути и оценка безопасности, инфраструктуры и развлечений района.",
-        card_biz: "Для Бизнеса и Ритейла",
-        card_biz_desc: "Подбор коммерческих помещений. Расчет пешеходного трафика, анализ плотности конкурентов, оценка аренды и прогноз прибыли.",
-        toggle_rent: "Аренда",
-        toggle_buy: "Покупка",
-        btn_scout_apt: "Искать Квартиры",
-        btn_scout_biz: "Искать Локации",
-        btn_find_housing: "Найти Жилье",
-        btn_scouting: "Поиск…",
-        
-        biz_form_title: "Поиск коммерческих помещений",
-        personal_form_title: "Поиск квартиры рядом с университетом",
-        label_biz: "Категория Бизнеса",
-        label_city: "Город",
-        label_area: "Мин. Площадь (м²)",
-        label_budget: "Месячный Бюджет (KZT)",
-        label_top_n: "Количество Лучших Локаций",
-        label_destination: "Ориентир или Университет",
-        placeholder_destination: "например, КБТУ, Алматы или Satbayev University",
-        label_min_price: "Мин. Цена (KZT)",
-        label_max_price: "Макс. Цена (KZT)",
-        label_ideal_area: "Желаемая Площадь (м²)",
-        
-        opt_coffee: "☕ Кофейня",
-        opt_rest: "🍔 Ресторан",
-        opt_gym: "💪 Тренажерный зал",
-        opt_salon: "💅 Салон Красоты",
-        opt_retail: "🛍️ Розничный Магазин",
-        
-        area_small: "Компактная (20-49 м²)",
-        area_med: "Средняя (50-99 м²)",
-        area_large: "Большая (100-199 м²)",
-        area_xlarge: "Очень большая (200+ м²)",
-        locations_suffix: "локаций",
-        
-        load_biz_title: "Поиск коммерческих локаций…",
-        load_biz_sub: "Сбор актуальных объявлений и расчёт параметров района",
-        load_biz_s1: "Анализ пешеходного трафика",
-        load_biz_s2: "Построение карты конкурентов",
-        load_biz_s3: "Оценка рыночной ставки аренды",
-        load_biz_s4: "Расчет скоринговых формул",
-        load_biz_s5: "Генерация отчета AI",
-        
-        load_pers_title: "Поиск квартир рядом с вашим ориентиром…",
-        load_pers_sub: "Сбор актуальных объявлений и оценка параметров района",
-        load_pers_s1: "Геокодирование пункта назначения",
-        load_pers_s2: "Загрузка предложений с Krisha.kz",
-        load_pers_s3: "Анализ удобства и близости",
-        load_pers_s4: "Расчет расстояния в пути",
-        load_pers_s5: "Ранжирование лучших квартир",
-        
-        demo_banner_text: "🔒 Демо-режим: доступна 1 тестовая локация с закрытыми детальными баллами.",
-        demo_banner_link: "Создайте аккаунт, чтобы открыть все результаты.",
-        
-        tab_locations: "Подобранные Локации",
-        tab_workers: "Поиск Сотрудников",
-        ai_report_title: "Оценка Локации от AI",
-        ai_report_badge: "Отчет модели Claude",
-        krisha_card_title: "Свежие объявления с Krisha.kz",
-        krisha_card_badge: "Реальные рыночные данные",
-        workers_card_title: "Кандидаты в районе",
-        workers_card_badge: "База HeadHunter.kz",
-        
-        top_commercial_prefix: "Лучшие коммерческие локации для",
-        top_apartments_prefix: "Лучшие квартиры рядом с",
-        in_city: "в г.",
-        mode_lbl: "Тип",
-        budget_lbl: "Бюджет",
-        price_range_lbl: "Диапазон цен",
-        area_lbl: "Площадь",
-        evaluated_lbl: "Проанализировано",
-        properties_suffix: "помещений",
-        apartments_suffix: "квартир",
-        no_results: "По заданным параметрам ничего не найдено. Расширьте диапазон цены или измените площадь.",
-        
-        overall_suitability: "Общая Пригодность",
-        overall_score: "Общий Балл",
-        district_suffix: "район",
-        bar_convenience: "Удобство района",
-        bar_safety: "Безопасность и Семья",
-        bar_lifestyle: "Развлечения и Досуг",
-        bar_traffic: "Пешеходный Трафик",
-        bar_competitors: "Близость Конкурентов",
-        bar_affordability: "Доступность Аренды",
-        bar_demographics: "Демографическое Соответствие",
-        
-        lbl_rent_estimate: "Оценка аренды/цены",
-        lbl_monthly_rent: "Ориент. Аренда в Месяц",
-        lbl_monthly_profit: "Ожидаемая Прибыль",
-        lbl_annual_roi: "Годовой ROI",
-        chip_zone: "Зона",
-        chip_commute: "Путь",
-        chip_competitors: "Конкуренты",
-        btn_save_fav: "В Избранное",
-        btn_saved_fav: "В Избранном",
-        link_map: "🗺️ Открыть район на карте ↗",
-        link_directions: "🚗 Маршрут в 2GIS ↗",
-        link_krisha: "🏢 Объявление на Krisha.kz ↗",
-        locked: "Закрыто",
-        
-        fav_modal_title: "Сохраненные локации",
-        fav_empty: "У вас пока нет сохраненных локаций.",
-        krisha_empty: "Подходящих объявлений на Krisha.kz не найдено.",
-        krisha_error: "Не удалось загрузить данные с Krisha.kz.",
-        krisha_view: "Смотреть детали ↗",
-        krisha_price_req: "Цена по запросу",
-        workers_empty: "Кандидаты не найдены.",
-        workers_error: "Не удалось получить доступ к базе Headhunter.",
-        
-        footer_text: "Платформа AI Location Scout · Разработано на FastAPI и SQLite",
-        alert_auth: "Пожалуйста, войдите или зарегистрируйтесь, чтобы сохранять в избранное."
-      },
-      kk: {
-        title: "Пәтер немесе бизнес орнын минут ішінде табыңыз",
-        subtitle: "Алматы кампустарына жақын студенттік тұрғын үй немесе терең картаға түсіру алгоритмдері мен нақты хабарландырулар арқылы коммерциялық нарықты таңдау.",
-        hero_tag: "✨ Екі бағытты жаңартылған платформа",
-        btn_demo: "Демо нұсқасын көру",
-        btn_auth: "Кіру / Тіркелу",
-        nav_fav: "Таңдаулылар",
-        nav_hi: "Сәлем",
-        nav_login: "Кіру",
-        nav_logout: "Шығу",
-        
-        auth_signin_title: "Жүйеге кіру",
-        auth_register_title: "Тіркелу",
-        auth_label_name: "Толық аты-жөні",
-        auth_label_phone: "Телефон нөмірі",
-        auth_label_email: "Электрондық пошта",
-        auth_label_password: "Құпиясөз",
-        auth_name_placeholder: "Әлия Нұрланова",
-        auth_phone_placeholder: "+7 707 111 22 33",
-        auth_email_placeholder: "example@kbtu.kz",
-        auth_password_placeholder: "••••••••",
-        auth_consent: "Орындарды таңдау мақсатында жеке деректерді өңдеуге келісім беремін.",
-        auth_signin_btn: "Кіру",
-        auth_register_btn: "Тіркелу",
-        auth_processing: "Өңделуде…",
-        auth_no_account: "Тіркелмегенсіз бе?",
-        auth_has_account: "Тіркелгенсіз бе?",
-        auth_register_now: "Тіркелу",
-        auth_signin_now: "Кіру",
-        btn_back: "Артқа",
-        
-        dashboard_title: "AI Location Scout жүйесіне қош келдіңіз",
-        dashboard_subtitle: "Бүгінгі мақсатыңызға сәйкес іздеу бағытын таңдаңыз.",
-        card_apt: "Студенттер мен Жалға алушыларға",
-        card_apt_desc: "Университетке жақын пәтерлерді табу, жол уақытын есептеу және ауданның қауіпсіздігін, ыңғайлылығы мен ойын-сауығын бағалау.",
-        card_biz: "Бизнес және Бөлшек сауда үшін",
-        card_biz_desc: "Коммерциялық орындарды таңдау. Жаяу жүргіншілер легін, бәсекелестер тығыздығын, жалдау бағасын және күтілетін табысты есептеу.",
-        toggle_rent: "Жалға алу",
-        toggle_buy: "Сатып алу",
-        btn_scout_apt: "Пәтерлерді Іздеу",
-        btn_scout_biz: "Орындарды Іздеу",
-        btn_find_housing: "Тұрғын Үй Табу",
-        btn_scouting: "Ізделуде…",
-        
-        biz_form_title: "Коммерциялық орындарды іздеу",
-        personal_form_title: "Университет маңынан пәтер табу",
-        label_biz: "Бизнес Санаты",
-        label_city: "Қала",
-        label_area: "Мин. Ауданы (м²)",
-        label_budget: "Айлық Бюджет (KZT)",
-        label_top_n: "Үздік Орындар Саны",
-        label_destination: "Баратын Орын немесе Университет",
-        placeholder_destination: "мысалы, ҚБТУ, Алматы немесе Сәтбаев Университеті",
-        label_min_price: "Мин. Баға (KZT)",
-        label_max_price: "Макс. Баға (KZT)",
-        label_ideal_area: "Қажетті Ауданы (м²)",
-        
-        opt_coffee: "☕ Кофехана",
-        opt_rest: "🍔 Мейрамхана",
-        opt_gym: "💪 Спорт залы",
-        opt_salon: "💅 Сұлулық Салоны",
-        opt_retail: "🛍️ Бөлшек Сауда Дүкені",
-        
-        area_small: "Шағын (20-49 м²)",
-        area_med: "Орташа (50-99 м²)",
-        area_large: "Үлкен (100-199 м²)",
-        area_xlarge: "Өте үлкен (200+ м²)",
-        locations_suffix: "орын",
-        
-        load_biz_title: "Коммерциялық орындар ізделуде…",
-        load_biz_sub: "Өзекті хабарландыруларды жинау және аудан көрсеткіштерін бағалау",
-        load_biz_s1: "Жаяу жүргіншілер ағынын тексеру",
-        load_biz_s2: "Бәсекелестер картасын құру",
-        load_biz_s3: "Жалдау ақысының деңгейін бағалау",
-        load_biz_s4: "Скоринг формулаларын есептеу",
-        load_biz_s5: "AI есебін құрастыру",
-        
-        load_pers_title: "Белгіленген орынға жақын пәтерлер ізделуде…",
-        load_pers_sub: "Өзекті хабарландыруларды жинау және аудан көрсеткіштерін бағалау",
-        load_pers_s1: "Баратын орынды анықтау",
-        load_pers_s2: "Krisha.kz деректерін жүктеу",
-        load_pers_s3: "Қолайлылық пен жақындықты талдау",
-        load_pers_s4: "Жол қашықтығын есептеу",
-        load_pers_s5: "Үздік пәтерлерді саралау",
-        
-        demo_banner_text: "🔒 Демо режимі: тек 1 сынақ орны жабық егжей-тегжейлі бағалармен көрсетілген.",
-        demo_banner_link: "Барлық нәтижелерді ашу үшін аккаунт жасаңыз.",
-        
-        tab_locations: "Табылған Орындар",
-        tab_workers: "Қызметкерлерді Табу",
-        ai_report_title: "AI Орын Бағалауы",
-        ai_report_badge: "Claude моделінің есебі",
-        krisha_card_title: "Krisha.kz тікелей хабарландырулары",
-        krisha_card_badge: "Нақты нарықтық деректер",
-        workers_card_title: "Аудандағы мамандар",
-        workers_card_badge: "HeadHunter.kz базасы",
-        
-        top_commercial_prefix: "Үздік коммерциялық орындар:",
-        top_apartments_prefix: "Жақын маңдағы үздік баспаналар:",
-        in_city: "қаласы:",
-        mode_lbl: "Түрі",
-        budget_lbl: "Бюджет",
-        price_range_lbl: "Баға аралығы",
-        area_lbl: "Ауданы",
-        evaluated_lbl: "Бағаланды",
-        properties_suffix: "ғимарат",
-        apartments_suffix: "пәтер",
-        no_results: "Берілген параметрлер бойынша ештеңе табылмады. Баға диапазонын кеңейтіңіз немесе ауданды өзгертіңіз.",
-        
-        overall_suitability: "Жалпы Қолайлылығы",
-        overall_score: "Жалпы Баға",
-        district_suffix: "ауданы",
-        bar_convenience: "Ауданның Ыңғайлылығы",
-        bar_safety: "Қауіпсіздік және Отбасы",
-        bar_lifestyle: "Ойын-сауық және Демалыс",
-        bar_traffic: "Жаяу Жүргіншілер Легі",
-        bar_competitors: "Бәсекелестер Жақындығы",
-        bar_affordability: "Жалдау Қолжетімділігі",
-        bar_demographics: "Демографиялық Сәйкестік",
-        
-        lbl_rent_estimate: "Жалдау/баға мөлшері",
-        lbl_monthly_rent: "Айлық Жалдау Мөлшері",
-        lbl_monthly_profit: "Болжамды Пайда",
-        lbl_annual_roi: "Жылдық ROI",
-        chip_zone: "Аймақ",
-        chip_commute: "Жол",
-        chip_competitors: "Бәсекелестер",
-        btn_save_fav: "Таңдаулыға Сақтау",
-        btn_saved_fav: "Сақталды",
-        link_map: "🗺️ Ауданды картадан көру ↗",
-        link_directions: "🚗 2GIS бағыты ↗",
-        link_krisha: "🏢 Krisha.kz хабарландыруы ↗",
-        locked: "Құлыпталған",
-        
-        fav_modal_title: "Сақталған орындар",
-        fav_empty: "Сізде әлі сақталған орындар жоқ.",
-        krisha_empty: "Krisha.kz сайтынан сәйкес хабарландырулар табылмады.",
-        krisha_error: "Krisha.kz деректерін жүктеу мүмкін болмады.",
-        krisha_view: "Толығырақ көру ↗",
-        krisha_price_req: "Баға сұраныс бойынша",
-        workers_empty: "Үміткерлер табылмады.",
-        workers_error: "HeadHunter базасына қосылу мүмкін болмады.",
-        
-        footer_text: "AI Location Scout платформасы · FastAPI және SQLite негізінде",
-        alert_auth: "Таңдаулыларға сақтау үшін жүйеге кіріңіз немесе тіркеліңіз."
-      }
-    };
-
-    const DISTRICT_MAP = {
-      "Bostandyk": { en: "Bostandyk", ru: "Бостандыкский", kk: "Бостандық" },
-      "Бостандыкский": { en: "Bostandyk", ru: "Бостандыкский", kk: "Бостандық" },
-      "Бостандық": { en: "Bostandyk", ru: "Бостандыкский", kk: "Бостандық" },
-      "Medeu": { en: "Medeu", ru: "Медеуский", kk: "Медеу" },
-      "Медеуский": { en: "Medeu", ru: "Медеуский", kk: "Медеу" },
-      "Медеу": { en: "Medeu", ru: "Медеуский", kk: "Медеу" },
-      "Almaly": { en: "Almaly", ru: "Алмалинский", kk: "Алмалы" },
-      "Алмалинский": { en: "Almaly", ru: "Алмалинский", kk: "Алмалы" },
-      "Алмалы": { en: "Almaly", ru: "Алмалинский", kk: "Алмалы" },
-      "Auezov": { en: "Auezov", ru: "Ауэзовский", kk: "Әуезов" },
-      "Ауэзовский": { en: "Auezov", ru: "Ауэзовский", kk: "Әуезов" },
-      "Әуезов": { en: "Auezov", ru: "Ауэзовский", kk: "Әуезов" },
-      "Turksib": { en: "Turksib", ru: "Турксибский", kk: "Түрксіб" },
-      "Турксибский": { en: "Turksib", ru: "Турксибский", kk: "Түрксіб" },
-      "Түрксіб": { en: "Turksib", ru: "Турксибский", kk: "Түрксіб" },
-      "Zhetysu": { en: "Zhetysu", ru: "Жетысуский", kk: "Жетісу" },
-      "Жетысуский": { en: "Zhetysu", ru: "Жетысуский", kk: "Жетісу" },
-      "Жетісу": { en: "Zhetysu", ru: "Жетысуский", kk: "Жетісу" },
-      "Alatau": { en: "Alatau", ru: "Алатауский", kk: "Алатау" },
-      "Алатауский": { en: "Alatau", ru: "Алатауский", kk: "Алатау" },
-      "Алатау": { en: "Alatau", ru: "Алатауский", kk: "Алатау" },
-      "Nauryzbay": { en: "Nauryzbay", ru: "Наурызбайский", kk: "Наурызбай" },
-      "Наурызбайский": { en: "Nauryzbay", ru: "Наурызбайский", kk: "Наурызбай" },
-      "Наурызбай": { en: "Nauryzbay", ru: "Наурызбайский", kk: "Наурызбай" }
-    };
-
-    const ZONE_MAP = {
-      "Central": { en: "Central", ru: "Центр", kk: "Орталық" },
-      "Центр": { en: "Central", ru: "Центр", kk: "Орталық" },
-      "Орталық": { en: "Central", ru: "Центр", kk: "Орталық" },
-      "Residential": { en: "Residential", ru: "Спальный", kk: "Тұрғын үй" },
-      "Спальный": { en: "Residential", ru: "Спальный", kk: "Тұрғын үй" },
-      "Тұрғын үй": { en: "Residential", ru: "Спальный", kk: "Тұрғын үй" },
-      "Commercial": { en: "Commercial", ru: "Деловой", kk: "Іскерлік" },
-      "Деловой": { en: "Commercial", ru: "Деловой", kk: "Іскерлік" },
-      "Іскерлік": { en: "Commercial", ru: "Деловой", kk: "Іскерлік" },
-      "Industrial": { en: "Industrial", ru: "Промышленный", kk: "Өндірістік" },
-      "Промышленный": { en: "Industrial", ru: "Промышленный", kk: "Өндірістік" },
-      "Өндірістік": { en: "Industrial", ru: "Промышленный", kk: "Өндірістік" }
-    };
-
-    function translateDistrict(name, lang) {
-      if (!name) return '';
-      const base = name.replace(/ (District|район|ауданы)/i, '').trim();
-      const m = DISTRICT_MAP[base] || DISTRICT_MAP[name];
-      const translated = m ? (m[lang] || base) : base;
-      const t = dict[lang] || dict.en;
-      return `${translated} ${t.district_suffix}`;
-    }
-
-    function translateZone(zone, lang) {
-      if (!zone) return '';
-      const m = ZONE_MAP[zone];
-      return m ? (m[lang] || zone) : zone;
-    }
-
-    function translateScoreLabel(label, lang) {
-      if (!label) return '';
-      const l = label.toLowerCase();
-      if (l.includes('excellent') || l.includes('отлично') || l.includes('өте жақсы')) {
-        return lang === 'ru' ? 'Отлично (A+)' : (lang === 'kk' ? 'Өте жақсы (A+)' : 'Excellent (A+)');
-      }
-      if (l.includes('good') || l.includes('хорошо') || l.includes('жақсы')) {
-        return lang === 'ru' ? 'Хорошо (B+)' : (lang === 'kk' ? 'Жақсы (B+)' : 'Good (B+)');
-      }
-      if (l.includes('fair') || l.includes('удовлетворительно') || l.includes('орташа')) {
-        return lang === 'ru' ? 'Удовлетворительно (C)' : (lang === 'kk' ? 'Орташа (C)' : 'Fair (C)');
-      }
-      return lang === 'ru' ? 'Слабо (D)' : (lang === 'kk' ? 'Төмен (D)' : 'Poor (D)');
-    }
-
-    function translateBizType(btype, lang) {
-      const t = dict[lang] || dict.en;
-      const b = (btype || '').toLowerCase();
-      if (b.includes('coffee')) return t.opt_coffee;
-      if (b.includes('rest')) return t.opt_rest;
-      if (b.includes('gym')) return t.opt_gym;
-      if (b.includes('salon')) return t.opt_salon;
-      if (b.includes('retail')) return t.opt_retail;
-      return btype;
-    }
-
-    function translateAddress(addr, lang) {
-      if (!addr) return '';
-      let res = addr;
-      if (lang === 'en') {
-        res = res.replace(/улица /gi, '').replace(/ул\./gi, '').replace(/проспект /gi, 'Ave. ').replace(/пр\./gi, 'Ave. ').replace(/көшесі/gi, 'St.');
-        res = res.replace(/Бостандыкский район/gi, 'Bostandyk District').replace(/Медеуский район/gi, 'Medeu District').replace(/Алмалинский район/gi, 'Almaly District').replace(/Ауэзовский район/gi, 'Auezov District');
-        res = res.replace(/Алматы, /gi, 'Almaty, ');
-      } else if (lang === 'kk') {
-        res = res.replace(/ул\./gi, '').replace(/улица /gi, '').replace(/проспект /gi, 'даңғылы, ').replace(/пр\./gi, 'даңғылы, ');
-        res = res.replace(/Bostandyk District/gi, 'Бостандық ауданы').replace(/Бостандыкский район/gi, 'Бостандық ауданы');
-        res = res.replace(/Medeu District/gi, 'Медеу ауданы').replace(/Медеуский район/gi, 'Медеу ауданы');
-        res = res.replace(/Almaly District/gi, 'Алмалы ауданы').replace(/Алмалинский район/gi, 'Алмалы ауданы');
-      } else {
-        res = res.replace(/Ave\./gi, 'пр.').replace(/St\./gi, 'ул.');
-        res = res.replace(/Bostandyk District/gi, 'Бостандыкский район').replace(/Medeu District/gi, 'Медеуский район').replace(/Almaly District/gi, 'Алмалинский район');
-      }
-      return res;
-    }
-
-    function changeLang(lang) {
-      currentLang = lang;
-      localStorage.setItem('scout_lang', lang);
-      
-      const t = dict[lang] || dict.en;
-      
-      // Update Navbar
-      const favLink = $('navFavoritesBtn');
-      if (favLink) {
-        favLink.innerHTML = `⭐ ${t.nav_fav} (<span id="favCount">${favorites.length}</span>)`;
-      }
-      updateNavbarUserUI();
-      
-      // Update Landing
-      const heroTag = document.querySelector('.hero-tag');
-      if (heroTag) heroTag.textContent = t.hero_tag;
-      const h1 = document.querySelector('.landing-hero h1');
-      if (h1) h1.textContent = t.title;
-      const p = document.querySelector('.landing-hero p');
-      if (p) p.textContent = t.subtitle;
-      const btnDemo = document.querySelector('.btn-landing.primary');
-      if (btnDemo) btnDemo.textContent = t.btn_demo;
-      const btnAuth = document.querySelector('.btn-landing.secondary');
-      if (btnAuth) btnAuth.textContent = t.btn_auth;
-      
-      // Update Dashboard
-      const dashTitle = document.querySelector('.dashboard-title');
-      if (dashTitle) dashTitle.textContent = t.dashboard_title;
-      const dashSub = document.querySelector('.dashboard-subtitle');
-      if (dashSub) dashSub.textContent = t.dashboard_subtitle;
-      
-      const aptH3 = document.querySelector('#view-dashboard .dash-card:nth-child(1) h3');
-      if (aptH3) aptH3.textContent = t.card_apt;
-      const aptP = document.querySelector('#view-dashboard .dash-card:nth-child(1) p');
-      if (aptP) aptP.textContent = t.card_apt_desc;
-      const aptBtn = document.querySelector('#view-dashboard .dash-card:nth-child(1) .btn-scout');
-      if (aptBtn) aptBtn.textContent = t.btn_scout_apt;
-      
-      const bizH3 = document.querySelector('#view-dashboard .dash-card:nth-child(2) h3');
-      if (bizH3) bizH3.textContent = t.card_biz;
-      const bizP = document.querySelector('#view-dashboard .dash-card:nth-child(2) p');
-      if (bizP) bizP.textContent = t.card_biz_desc;
-      const bizBtn = document.querySelector('#view-dashboard .dash-card:nth-child(2) .btn-scout');
-      if (bizBtn) bizBtn.textContent = t.btn_scout_biz;
-      
-      const pRent = $('lbl-personal-rent'); if (pRent) pRent.textContent = t.toggle_rent;
-      const pBuy = $('lbl-personal-buy'); if (pBuy) pBuy.textContent = t.toggle_buy;
-      const bRent = $('lbl-business-rent'); if (bRent) bRent.textContent = t.toggle_rent;
-      const bBuy = $('lbl-business-buy'); if (bBuy) bBuy.textContent = t.toggle_buy;
-      
-      // Update Auth View
-      syncAuthCardUI();
-      const authBack = document.querySelector('#view-auth .btn-back');
-      if (authBack) authBack.textContent = t.btn_back;
-      const nameLbl = document.querySelector('#authNameGroup label');
-      if (nameLbl) nameLbl.textContent = t.auth_label_name;
-      const phoneLbl = document.querySelector('#authPhoneGroup label');
-      if (phoneLbl) phoneLbl.textContent = t.auth_label_phone;
-      const emailLbl = document.querySelector('#authForm .form-group:nth-child(3) label');
-      if (emailLbl) emailLbl.textContent = t.auth_label_email;
-      const passLbl = document.querySelector('#authForm .form-group:nth-child(4) label');
-      if (passLbl) passLbl.textContent = t.auth_label_password;
-      const consentLbl = document.querySelector('#authConsentGroup label');
-      if (consentLbl) consentLbl.textContent = t.auth_consent;
-      
-      // Update Business Search Form
-      const bizBack = document.querySelector('#view-search-business .btn-back');
-      if (bizBack) bizBack.textContent = t.btn_back;
-      const bizTitleEl = document.querySelector('#view-search-business .form-title span');
-      if (bizTitleEl) {
-        const mode = $('toggle-business-mode')?.checked ? t.toggle_buy : t.toggle_rent;
-        bizTitleEl.innerHTML = `${t.biz_form_title} (<span id="spanBusinessMode">${mode}</span>)`;
-      }
-      const bLabels = document.querySelectorAll('#scoutForm label');
-      if (bLabels.length >= 5) {
-        bLabels[0].textContent = t.label_biz;
-        bLabels[1].textContent = t.label_city;
-        bLabels[2].textContent = t.label_area;
-        bLabels[3].textContent = t.label_budget;
-        bLabels[4].textContent = t.label_top_n;
-      }
-      const bOpts = document.querySelectorAll('#business_type option');
-      if (bOpts.length >= 5) {
-        bOpts[0].textContent = t.opt_coffee;
-        bOpts[1].textContent = t.opt_rest;
-        bOpts[2].textContent = t.opt_gym;
-        bOpts[3].textContent = t.opt_salon;
-        bOpts[4].textContent = t.opt_retail;
-      }
-      const bAreaOpts = document.querySelectorAll('#area_size option');
-      if (bAreaOpts.length >= 4) {
-        bAreaOpts[0].textContent = t.area_small;
-        bAreaOpts[1].textContent = t.area_med;
-        bAreaOpts[2].textContent = t.area_large;
-        bAreaOpts[3].textContent = t.area_xlarge;
-      }
-      const scoutBtn = $('scoutBtn');
-      if (scoutBtn && !scoutBtn.disabled) {
-        scoutBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> ${t.btn_scout_biz}`;
-      }
-      
-      // Update Personal Search Form
-      const persBack = document.querySelector('#view-search-personal .btn-back');
-      if (persBack) persBack.textContent = t.btn_back;
-      const persTitleEl = document.querySelector('#view-search-personal .form-title span');
-      if (persTitleEl) {
-        const mode = $('toggle-personal-mode')?.checked ? t.toggle_buy : t.toggle_rent;
-        persTitleEl.innerHTML = `${t.personal_form_title} (<span id="spanPersonalMode">${mode}</span>)`;
-      }
-      const pLabels = document.querySelectorAll('#personalScoutForm label');
-      if (pLabels.length >= 6) {
-        pLabels[0].textContent = t.label_destination;
-        pLabels[1].textContent = t.label_min_price;
-        pLabels[2].textContent = t.label_max_price;
-        pLabels[3].textContent = t.label_city;
-        pLabels[4].textContent = t.label_ideal_area;
-        pLabels[5].textContent = t.label_top_n;
-      }
-      const pDest = $('personal_destination');
-      if (pDest) pDest.placeholder = t.placeholder_destination;
-      const pAreaOpts = document.querySelectorAll('#personal_area_size option');
-      if (pAreaOpts.length >= 4) {
-        pAreaOpts[0].textContent = t.area_small;
-        pAreaOpts[1].textContent = t.area_med;
-        pAreaOpts[2].textContent = t.area_large;
-        pAreaOpts[3].textContent = t.area_xlarge;
-      }
-      const pBtn = $('personalScoutBtn');
-      if (pBtn && !pBtn.disabled) {
-        pBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> ${t.btn_find_housing}`;
-      }
-      
-      // Update Range Sliders Values
-      const topN = $('top_n');
-      if (topN && $('topNVal')) $('topNVal').textContent = `${topN.value} ${t.locations_suffix}`;
-      const pTopN = $('personal_top_n');
-      if (pTopN && $('personalTopNVal')) $('personalTopNVal').textContent = `${pTopN.value} ${t.locations_suffix}`;
-      
-      // Update Results Elements
-      const demoBanner = $('demoBanner');
-      if (demoBanner) {
-        demoBanner.innerHTML = `${t.demo_banner_text} <a href="#" onclick="showAuthView(); return false;">${t.demo_banner_link}</a>`;
-      }
-      const tabLoc = $('tabLocations');
-      if (tabLoc) tabLoc.textContent = `📍 ${t.tab_locations}`;
-      const tabW = $('tabWorkers');
-      if (tabW) tabW.textContent = `🧑‍💼 ${t.tab_workers}`;
-      
-      const aiReportHeader = document.querySelector('#aiReportCard .report-title');
-      if (aiReportHeader) aiReportHeader.textContent = `🤖 ${t.ai_report_title}`;
-      const aiReportSource = document.querySelector('#aiReportCard .report-source');
-      if (aiReportSource) aiReportSource.textContent = t.ai_report_badge;
-      
-      const krishaHeader = document.querySelector('#krishaCard .report-title');
-      if (krishaHeader) krishaHeader.textContent = `🏢 ${t.krisha_card_title}`;
-      const krishaSource = document.querySelector('#krishaCard .report-source');
-      if (krishaSource) krishaSource.textContent = `🇰🇿 ${t.krisha_card_badge}`;
-      
-      const workersHeader = document.querySelector('#workersTabPanel .report-title');
-      if (workersHeader) workersHeader.textContent = `🧑‍💼 ${t.workers_card_title}`;
-      const workersSource = document.querySelector('#workersTabPanel .report-source');
-      if (workersSource) workersSource.textContent = `📄 ${t.workers_card_badge}`;
-      
-      // Update Favorites Modal Header
-      const favModalTitle = document.querySelector('#favModal .modal-header h2');
-      if (favModalTitle) favModalTitle.textContent = `⭐ ${t.fav_modal_title}`;
-      
-      // Update Footer
-      const footerP = document.querySelector('footer p');
-      if (footerP) footerP.textContent = t.footer_text;
-      
-      // Re-render current search results cards if present
-      if (lastSearchResults && $('results').classList.contains('visible')) {
-        renderCurrentResults(lang);
-      }
-      
-      // Re-render favorites modal if visible or opened
-      if ($('favModal').classList.contains('visible')) {
-        renderFavorites();
-      }
-    }
-
-    // Set initial select value on load
-    document.addEventListener("DOMContentLoaded", () => {
-      const select = document.getElementById('langSwitcher');
-      if (select) {
-        select.value = currentLang;
-      }
-      changeLang(currentLang);
-    });
-
-    let isDemoMode = true;
-    let currentUser = null;
-    let currentLocationsMap = {};
-    let favorites = [];
-    let currentSearchType = 'business'; // 'business' or 'personal'
-    let currentAuthMode = 'login'; // 'login' or 'register'
-    let lastSearchResults = null;
-    let lastSearchPayload = null;
-
-    const $ = id => document.getElementById(id);
-
-    // ── Favorites management with Database ─────────────────────────────────────
-    function updateFavCount() {
-      const cnt = $('favCount');
-      if (cnt) cnt.textContent = favorites.length;
-    }
-
-    async function toggleFavorite(id) {
-      const t = dict[currentLang] || dict.en;
-      if (!currentUser) {
-        alert(t.alert_auth);
-        showAuthView();
-        return;
-      }
-      const idx = favorites.findIndex(f => f.id === id);
-      if (idx > -1) {
-        try {
-          const r = await fetch(`/favorites/${encodeURIComponent(id)}`, { method: 'DELETE' });
-          if (!r.ok) throw new Error('Delete favorite failed: ' + r.status);
-        } catch (e) {
-          console.error(e);
-        }
-        favorites.splice(idx, 1);
-      } else {
-        const loc = currentLocationsMap[id];
-        if (loc) {
-          try {
-            const r = await fetch('/favorites', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ location_id: id, location_data: loc })
-            });
-            if (!r.ok) throw new Error('Save favorite failed: ' + r.status);
-            favorites.push(loc);
-          } catch (e) {
-            console.error(e);
-          }
-        }
-      }
-      updateFavCount();
-      
-      document.querySelectorAll('.btn-fav[data-id="'+id+'"]').forEach(btn => {
-        if (idx > -1) {
-          btn.classList.remove('active');
-          btn.innerHTML = `☆ ${t.btn_save_fav}`;
-        } else {
-          btn.classList.add('active');
-          btn.innerHTML = `⭐ ${t.btn_saved_fav}`;
-        }
-      });
-
-      if ($('favModal').classList.contains('visible')) {
-        renderFavorites();
-      }
-    }
-
-    function renderFavorites() {
-      const t = dict[currentLang] || dict.en;
-      const grid = $('favGrid');
-      if (favorites.length === 0) {
-        grid.innerHTML = `<p style='color:var(--muted); grid-column: 1/-1;'>${t.fav_empty}</p>`;
-        return;
-      }
-      let html = '';
-      favorites.forEach((loc, i) => {
-        currentLocationsMap[loc.id] = loc;
-        html += buildCard(loc, i + 1, true);
-      });
-      grid.innerHTML = html;
-    }
-
-    // ── Navigation & View Switching ───────────────────────────────────────────
-    function showView(viewId) {
-      document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
-      const target = $(viewId);
-      if (target) {
-        target.classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'instant' });
-      }
-      // Clear error states
-      $('errorBox').classList.remove('visible');
-      $('personalErrorBox').classList.remove('visible');
-      $('authErrorBox').classList.remove('visible');
-    }
-
-    function goHome() {
-      if (currentUser) {
-        showView('view-dashboard');
-      } else {
-        showView('view-landing');
-      }
-    }
-
-    function enterDemoMode() {
-      isDemoMode = true;
-      showView('view-dashboard');
-    }
-
-    function showAuthView() {
-      currentAuthMode = 'login';
-      syncAuthCardUI();
-      showView('view-auth');
-    }
-
-    function toggleAuthMode() {
-      currentAuthMode = (currentAuthMode === 'login') ? 'register' : 'login';
-      syncAuthCardUI();
-    }
-
-    function syncAuthCardUI() {
-      const t = dict[currentLang] || dict.en;
-      const title = $('authCardTitle');
-      const nameGrp = $('authNameGroup');
-      const phoneGrp = $('authPhoneGroup');
-      const consentGrp = $('authConsentGroup');
-      const btn = $('authBtn');
-      const tText = $('authToggleText');
-      const tBtn = $('authToggleBtn');
-
-      if (currentAuthMode === 'login') {
-        title.textContent = t.auth_signin_title;
-        nameGrp.style.display = 'none';
-        phoneGrp.style.display = 'none';
-        consentGrp.style.display = 'none';
-        btn.textContent = t.auth_signin_btn;
-        tText.textContent = t.auth_no_account;
-        tBtn.textContent = t.auth_register_now;
-        $('auth_name').required = false;
-        $('auth_phone').required = false;
-        $('auth_consent').required = false;
-        $('auth_password').removeAttribute('minlength');
-      } else {
-        title.textContent = t.auth_register_title;
-        nameGrp.style.display = 'block';
-        phoneGrp.style.display = 'block';
-        consentGrp.style.display = 'flex';
-        btn.textContent = t.auth_register_btn;
-        tText.textContent = t.auth_has_account;
-        tBtn.textContent = t.auth_signin_now;
-        $('auth_name').required = true;
-        $('auth_phone').required = true;
-        $('auth_consent').required = true;
-        $('auth_password').minLength = 6;   // FR-01: пароль не короче 6 символов
-      }
-    }
-
-    function toggleRentBuyLabels(type) {
-      const checked = $(`toggle-${type}-mode`).checked;
-      const rentLbl = $(`lbl-${type}-rent`);
-      const buyLbl = $(`lbl-${type}-buy`);
-      
-      if (checked) {
-        rentLbl.classList.remove('active');
-        buyLbl.classList.add('active');
-      } else {
-        rentLbl.classList.add('active');
-        buyLbl.classList.remove('active');
-      }
-    }
-
-    function launchPersonalSearch() {
-      const t = dict[currentLang] || dict.en;
-      const buyMode = $('toggle-personal-mode').checked;
-      const mode = buyMode ? 'buy' : 'rent';
-      $('personal_rent_buy').value = mode;
-      $('spanPersonalMode').textContent = buyMode ? t.toggle_buy : t.toggle_rent;
-      showView('view-search-personal');
-    }
-
-    function launchBusinessSearch() {
-      const t = dict[currentLang] || dict.en;
-      const buyMode = $('toggle-business-mode').checked;
-      const mode = buyMode ? 'buy' : 'rent';
-      $('business_rent_buy').value = mode;
-      $('spanBusinessMode').textContent = buyMode ? t.toggle_buy : t.toggle_rent;
-      showView('view-search-business');
-    }
-
-    // ── Auth API Calls ────────────────────────────────────────────────────────
-    async function checkAuthSession() {
-      try {
-        const resp = await fetch('/me');
-        if (resp.ok) {
-          currentUser = await resp.json();
-          isDemoMode = false;
-          updateNavbarUserUI();
-          await fetchUserFavorites();
-          showView('view-dashboard');
-        } else {
-          currentUser = null;
-          favorites = [];
-          updateFavCount();
-          updateNavbarUserUI();
-        }
-      } catch (e) {
-        currentUser = null;
-        favorites = [];
-        updateFavCount();
-        updateNavbarUserUI();
-      }
-    }
-
-    async function fetchUserFavorites() {
-      if (!currentUser) return;
-      try {
-        const fResp = await fetch('/favorites');
-        if (fResp.ok) {
-          const fData = await fResp.json();
-          favorites = fData.favorites || [];
-          favorites.forEach(f => { currentLocationsMap[f.id] = f; });
-          updateFavCount();
-        }
-      } catch (e) {
-        console.error('Failed to load favorites', e);
-      }
-    }
-
-    function updateNavbarUserUI() {
-      const t = dict[currentLang] || dict.en;
-      const statusEl = $('navUserStatus');
-      const favLink = $('navFavoritesBtn');
-      if (currentUser) {
-        statusEl.innerHTML = `👤 ${t.nav_hi}, ${currentUser.name} | <a href="#" onclick="logout(); return false;" style="color:var(--brand-light); font-weight:700;">${t.nav_logout}</a>`;
-        if (favLink) favLink.style.display = '';
-      } else {
-        statusEl.innerHTML = `<button class="btn-login-nav" onclick="showAuthView()">${t.nav_login}</button>`;
-        if (favLink) favLink.style.display = 'none';
-      }
-    }
-
-    async function logout() {
-      try {
-        await fetch('/logout', { method: 'POST' });
-      } catch(e) {}
-      currentUser = null;
-      favorites = [];
-      updateFavCount();
-      isDemoMode = true;
-      updateNavbarUserUI();
-      showView('view-landing');
-    }
-
-    $('authForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const t = dict[currentLang] || dict.en;
-      const errBox = $('authErrorBox');
-      const btn = $('authBtn');
-      
-      errBox.classList.remove('visible');
-      btn.disabled = true;
-      btn.textContent = t.auth_processing;
-
-      const email = $('auth_email').value;
-      const password = $('auth_password').value;
-
-      try {
-        let endpoint = '/login';
-        let payload = { email, password };
-
-        if (currentAuthMode === 'register') {
-          endpoint = '/register';
-          payload = {
-            name: $('auth_name').value,
-            phone_number: $('auth_phone').value,
-            email,
-            password,
-            consent: $('auth_consent').checked
-          };
-        }
-
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (!resp.ok) {
-          const detail = await resp.json().catch(() => ({}));
-          throw new Error(apiErrorText(detail, resp.status));
-        }
-
-        const data = await resp.json();
-        currentUser = { email: data.email, name: data.name, id: data.id };
-        isDemoMode = false;
-        updateNavbarUserUI();
-        await fetchUserFavorites();
-        showView('view-dashboard');
-      } catch (ex) {
-        errBox.textContent = '❌ ' + ex.message;
-        errBox.classList.add('visible');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = currentAuthMode === 'login' ? t.auth_signin_btn : t.auth_register_btn;
-      }
-    });
-
-    // ── Formatting Utilities ──────────────────────────────────────────────────
-    // Текст ошибки сервера: для 422 FastAPI возвращает список нарушений
-    // [{loc, msg}], который нельзя передавать в Error() напрямую.
-    function apiErrorText(body, status) {
-      const d = body && body.detail;
-      if (Array.isArray(d)) {
-        return d.map(e => {
-          const field = Array.isArray(e.loc) ? e.loc.filter(p => p !== 'body').join('.') : '';
-          return (field ? field + ': ' : '') + (e.msg || '');
-        }).join('; ');
-      }
-      if (typeof d === 'string' && d) return d;
-      return `HTTP ${status}`;
-    }
-    function fmtKZT(n) {
-      const t = dict[currentLang] || dict.en;
-      if (n == null || n === 'locked') return t.locked;
-      if (!n) return '0 〒';
-      return new Intl.NumberFormat('ru-KZ', { style: 'currency', currency: 'KZT', maximumFractionDigits: 0 }).format(n);
-    }
-    function fmtNum(n, decimals = 1) {
-      if (n == null || n === 'locked') return 'N/A';
-      return Number(n).toFixed(decimals);
-    }
-
-    // ── Range Sliders ─────────────────────────────────────────────────────────
-    $('budget').addEventListener('input', function() {
-      $('budgetVal').textContent = fmtKZT(this.value);
-    });
-    $('top_n').addEventListener('input', function() {
-      const t = dict[currentLang] || dict.en;
-      $('topNVal').textContent = `${this.value} ${t.locations_suffix}`;
-    });
-    $('personal_top_n').addEventListener('input', function() {
-      const t = dict[currentLang] || dict.en;
-      $('personalTopNVal').textContent = `${this.value} ${t.locations_suffix}`;
-    });
-
-    // ── Loading steps animation ────────────────────────────────────────────────
-    let stepTimers = [];
-    function animateSteps() {
-      const delays = [300, 1800, 3500, 6000, 9000];
-      ['step1','step2','step3','step4','step5'].forEach((id, i) => {
-        stepTimers.push(setTimeout(() => {
-          if (i > 0) {
-            const prev = $('step' + i);
-            if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
-          }
-          const el = $(id);
-          if (el) el.classList.add('active');
-        }, delays[i]));
-      });
-    }
-    function clearStepTimers() {
-      stepTimers.forEach(clearTimeout);
-      stepTimers = [];
-      ['step1','step2','step3','step4','step5'].forEach(id => {
-        const el = $(id);
-        if (el) { el.classList.remove('active', 'done'); }
-      });
-    }
-
-    function startLoading(type) {
-      const t = dict[currentLang] || dict.en;
-      const steps = $('loadingOverlay').querySelectorAll('.step-item');
-      if (type === 'personal') {
-        $('loadingTitle').textContent = t.load_pers_title;
-        steps[0].innerHTML = `<div class="step-dot"></div>${t.load_pers_s1}`;
-        steps[1].innerHTML = `<div class="step-dot"></div>${t.load_pers_s2}`;
-        steps[2].innerHTML = `<div class="step-dot"></div>${t.load_pers_s3}`;
-        steps[3].innerHTML = `<div class="step-dot"></div>${t.load_pers_s4}`;
-        steps[4].innerHTML = `<div class="step-dot"></div>${t.load_pers_s5}`;
-      } else {
-        $('loadingTitle').textContent = t.load_biz_title;
-        steps[0].innerHTML = `<div class="step-dot"></div>${t.load_biz_s1}`;
-        steps[1].innerHTML = `<div class="step-dot"></div>${t.load_biz_s2}`;
-        steps[2].innerHTML = `<div class="step-dot"></div>${t.load_biz_s3}`;
-        steps[3].innerHTML = `<div class="step-dot"></div>${t.load_biz_s4}`;
-        steps[4].innerHTML = `<div class="step-dot"></div>${t.load_biz_s5}`;
-      }
-      
-      $('loadingOverlay').classList.add('visible');
-      $('loadingOverlay').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      clearStepTimers();
-      animateSteps();
-    }
-
-    // ── Location Card Builder ─────────────────────────────────────────────────
-    function badgeClass(label) {
-      const l = (label || '').toLowerCase();
-      if (l.includes('excellent') || l.includes('отлично') || l.includes('өте жақсы')) return 'badge-excellent';
-      if (l.includes('good') || l.includes('хорошо') || l.includes('жақсы')) return 'badge-good';
-      if (l.includes('fair') || l.includes('удовлетворительно') || l.includes('орташа')) return 'badge-fair';
-      return 'badge-poor';
-    }
-
-    function scoreColor(score) {
-      if (score >= 75) return '#00d4aa';
-      if (score >= 55) return '#6c63ff';
-      if (score >= 40) return '#ffc107';
-      return '#ff6b6b';
-    }
-
-    function scoreRing(score, color) {
-      const r = 36, c = 45;
-      const circ = 2 * Math.PI * r;
-      const dash = (score / 100) * circ;
-      const id = 'gr' + Math.random().toString(36).slice(2,6);
-      return `
-      <div class="score-ring">
-        <svg width="90" height="90" viewBox="0 0 90 90">
-          <defs>
-            <linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${color}"/>
-              <stop offset="100%" stop-color="${color}88"/>
-            </linearGradient>
-          </defs>
-          <circle class="track" cx="${c}" cy="${c}" r="${r}"/>
-          <circle class="fill" cx="${c}" cy="${c}" r="${r}"
-            stroke="url(#${id})"
-            stroke-dasharray="${circ}"
-            stroke-dashoffset="${circ - dash}"
-          />
-        </svg>
-        <div class="score-ring-num" style="color:${color}">${fmtNum(score, 1)}</div>
-      </div>`;
-    }
-
-    function barRow(name, value, color) {
-      const t = dict[currentLang] || dict.en;
-      if (value === 'locked') {
-        return `
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span class="bar-name">${name}</span>
-            <span class="bar-val" style="color:var(--muted)">🔒 ${t.locked}</span>
-          </div>
-          <div class="bar-track">
-            <div class="bar-fill" style="width:0%"></div>
-          </div>
-        </div>`;
-      }
-      return `
-      <div class="bar-row">
-        <div class="bar-meta">
-          <span class="bar-name">${name}</span>
-          <span class="bar-val" style="color:${color}">${fmtNum(value)}/100</span>
-        </div>
-        <div class="bar-track">
-          <div class="bar-fill" style="width:${value}%;background:${color}" data-width="${value}"></div>
-        </div>
-      </div>`;
-    }
-
-    function buildCard(loc, rank, isFavView = false) {
-      currentLocationsMap[loc.id] = loc;
-      const t = dict[currentLang] || dict.en;
-      const isFav = favorites.some(f => f.id === loc.id);
-      const favClass = isFav ? 'btn-fav active' : 'btn-fav';
-      const favText = isFav ? `⭐ ${t.btn_saved_fav}` : `☆ ${t.btn_save_fav}`;
-
-      const score  = loc.final_score;
-      const color  = scoreColor(score);
-      const rankCls= ['rank-1','rank-2','rank-3'][rank - 1] || 'rank-3';
-      const localizedLabel = translateScoreLabel(loc.score_label, currentLang);
-      const bCls   = badgeClass(localizedLabel);
-      const locName = loc.name;
-      const locAddr = translateAddress(loc.address, currentLang);
-      const locDistrict = translateDistrict(loc.district, currentLang);
-      const locZone = translateZone(loc.zone, currentLang);
-      const mapUrl = `https://2gis.kz/search/${encodeURIComponent(loc.address)}`;
-      
-      // Сервер возвращает все поля LocationResult, у коммерческих объектов они равны null,
-      // поэтому тип карточки определяется по значению, а не по наличию ключа.
-      const isPersonal = (loc.convenience_score ?? null) !== null || (loc.directions_url ?? null) !== null;
-
-      if (isPersonal) {
-        const isLocked = loc.convenience_score === 'locked';
-        let scoresHtml = '';
-        if (isLocked) {
-          scoresHtml = `
-            <div class="loc-bars" style="min-height:100px;">
-              ${barRow(t.bar_convenience, 'locked', '#00d4aa')}
-              ${barRow(t.bar_safety, 'locked', '#6c63ff')}
-              ${barRow(t.bar_lifestyle, 'locked', '#ffc107')}
-            </div>
-          `;
-        } else {
-          scoresHtml = `
-            <div class="loc-bars">
-              ${barRow(t.bar_convenience, loc.convenience_score, '#00d4aa')}
-              ${barRow(t.bar_safety, loc.safety_score, '#6c63ff')}
-              ${barRow(t.bar_lifestyle, loc.lifestyle_score, '#ffc107')}
-            </div>
-          `;
-        }
-        
-        const rentText = loc.avg_rent_kzt === 'locked' ? `🔒 ${t.locked}` : fmtKZT(loc.avg_rent_kzt);
-
-        return `
-        <div class="loc-card">
-          <div class="loc-header">
-            <div class="loc-rank ${rankCls}">#${rank}</div>
-            <div class="loc-name-block">
-              <div class="loc-name">${locName}</div>
-              <div class="loc-address">📍 ${locAddr}</div>
-            </div>
-            <div class="loc-badge ${bCls}">${localizedLabel}</div>
-          </div>
-
-          <div class="loc-score-big">
-            ${scoreRing(score, color)}
-            <div class="score-label">${t.overall_suitability} · ${locDistrict}</div>
-          </div>
-
-          ${scoresHtml}
-
-          <div class="loc-roi">
-            <div class="roi-item">
-              <div class="roi-lbl">${t.lbl_rent_estimate}</div>
-              <div class="roi-val">${rentText}</div>
-            </div>
-          </div>
-
-          <div class="loc-details">
-            <div class="detail-chip">🏢 ${t.chip_zone} <span>${locZone}</span></div>
-            ${loc.distance_km != null ? `<div class="detail-chip">📍 ${t.chip_commute} <span>${fmtNum(loc.distance_km, 1)} km</span></div>` : ''}
-          </div>
-
-          ${currentUser ? `<button class="${favClass}" data-id="${loc.id}" onclick="toggleFavorite('${loc.id}')">${favText}</button>` : ''}
-
-          <a class="map-link" href="${mapUrl}" target="_blank" rel="noopener">
-            ${t.link_map}
-          </a>
-          
-          ${loc.directions_url ? 
-            `<a class="map-link" href="${loc.directions_url}" target="_blank" rel="noopener" style="margin-top:-0.8rem; background:rgba(0,212,170,.15); color:var(--accent); border-color:var(--accent);">
-              ${t.link_directions}
-            </a>` : ''
-          }
-          
-          ${loc.krisha_link ? 
-            `<a class="map-link" href="${loc.krisha_link}" target="_blank" rel="noopener" style="margin-top:-0.8rem; background:rgba(108,99,255,.15); color:var(--brand-light); border-color:var(--brand);">
-              ${t.link_krisha}
-            </a>` : ''
-          }
-        </div>`;
-      } else {
-        const isLocked = loc.traffic_score === 'locked';
-        let scoresHtml = '';
-        let roiHtml = '';
-        
-        if (isLocked) {
-          scoresHtml = `
-            <div class="loc-bars" style="min-height:130px;">
-              ${barRow(t.bar_traffic, 'locked', '#00d4aa')}
-              ${barRow(t.bar_competitors, 'locked', '#6c63ff')}
-              ${barRow(t.bar_affordability, 'locked', '#ffc107')}
-            </div>
-          `;
-          roiHtml = `
-            <div class="loc-roi">
-              <div class="roi-item">
-                <div class="roi-lbl">${t.lbl_monthly_rent}</div>
-                <div class="roi-val">🔒 ${t.locked}</div>
-              </div>
-            </div>
-          `;
-        } else {
-          scoresHtml = `
-            <div class="loc-bars">
-              ${barRow(t.bar_traffic, loc.traffic_score, '#00d4aa')}
-              ${barRow(t.bar_competitors, loc.competitor_gap, '#6c63ff')}
-              ${barRow(t.bar_affordability, loc.rent_affordable, '#ffc107')}
-              ${barRow(t.bar_demographics, loc.demographics_fit, '#ff6b6b')}
-            </div>
-          `;
-          roiHtml = `
-            <div class="loc-roi" style="grid-template-columns: 1fr 1fr;">
-              <div class="roi-item">
-                <div class="roi-lbl">${t.lbl_monthly_rent}</div>
-                <div class="roi-val">${fmtKZT(loc.avg_rent_kzt)}</div>
-              </div>
-              <div class="roi-item">
-                <div class="roi-lbl">${t.lbl_monthly_profit}</div>
-                <div class="roi-val ${loc.est_monthly_profit >= 0 ? 'roi-positive' : 'roi-negative'}">${fmtKZT(loc.est_monthly_profit)}</div>
-              </div>
-              <div class="roi-item" style="grid-column: 1/-1;">
-                <div class="roi-lbl">${t.lbl_annual_roi}</div>
-                <div class="roi-val ${loc.est_annual_roi_pct >= 0 ? 'roi-positive' : 'roi-negative'}">${(loc.est_annual_roi_pct >= 0 ? '+' : '') + fmtNum(loc.est_annual_roi_pct)}%</div>
-              </div>
-            </div>
-          `;
-        }
-
-        return `
-        <div class="loc-card">
-          <div class="loc-header">
-            <div class="loc-rank ${rankCls}">#${rank}</div>
-            <div class="loc-name-block">
-              <div class="loc-name">${locName}</div>
-              <div class="loc-address">📍 ${locAddr}</div>
-            </div>
-            <div class="loc-badge ${bCls}">${localizedLabel}</div>
-          </div>
-
-          <div class="loc-score-big">
-            ${scoreRing(score, color)}
-            <div class="score-label">${t.overall_score} · ${locDistrict}</div>
-          </div>
-
-          ${scoresHtml}
-          ${roiHtml}
-
-          <div class="loc-details">
-            <div class="detail-chip">🏢 ${t.chip_zone} <span>${locZone}</span></div>
-            <div class="detail-chip">🏪 ${t.chip_competitors} <span>${loc.competitor_count === 'locked' ? '🔒' : (loc.competitor_count < 0 ? 'N/A' : loc.competitor_count)}</span></div>
-          </div>
-
-          ${currentUser ? `<button class="${favClass}" data-id="${loc.id}" onclick="toggleFavorite('${loc.id}')">${favText}</button>` : ''}
-
-          <a class="map-link" href="${mapUrl}" target="_blank" rel="noopener">
-            ${t.link_map}
-          </a>
-          ${loc.krisha_link ? 
-            `<a class="map-link" href="${loc.krisha_link}" target="_blank" rel="noopener" style="margin-top:-0.8rem; background:rgba(108,99,255,.15); color:var(--brand-light); border-color:var(--brand);">
-              ${t.link_krisha}
-            </a>` : ''
-          }
-        </div>`;
-      }
-    }
-
-    function renderCurrentResults(lang) {
-      if (!lastSearchResults) return;
-      const t = dict[lang] || dict.en;
-      const data = lastSearchResults;
-      const payload = lastSearchPayload || {};
-
-      if (currentSearchType === 'business') {
-        const bizName = translateBizType(data.business_type, lang);
-        $('resultsTitle').textContent = `${t.top_commercial_prefix} ${bizName} ${t.in_city} ${data.city}`;
-        $('resultsSubtitle').textContent = `${t.mode_lbl}: ${(payload.rent_or_buy || '').toUpperCase()} · ${t.budget_lbl}: ${fmtKZT(payload.budget)} · ${t.area_lbl}: ${data.area_size} m² · ${t.evaluated_lbl} ${data.total_evaluated} ${t.properties_suffix}`;
-      } else {
-        $('resultsTitle').textContent = `${t.top_apartments_prefix} ${data.destination}`;
-        $('resultsSubtitle').textContent = `${t.mode_lbl}: ${(payload.rent_or_buy || '').toUpperCase()} · ${t.price_range_lbl}: ${fmtKZT(payload.price_min)} - ${fmtKZT(payload.price_max)} · ${t.area_lbl}: ${data.area_size} m² · ${t.evaluated_lbl} ${data.total_evaluated} ${t.apartments_suffix}`;
-      }
-
-      const grid = $('locationsGrid');
-      const locs = data.top_locations || [];
-      grid.innerHTML = locs.length
-        ? locs.map((loc, i) => buildCard(loc, i + 1)).join('')
-        : `<div class="error-box visible" style="grid-column: 1 / -1;">${t.no_results}</div>`;
-      setTimeout(() => {
-        document.querySelectorAll('.bar-fill').forEach(el => {
-          el.style.width = el.dataset.width + '%';
-        });
-      }, 50);
-    }
-
-    // ── Markdown → HTML ────────────────────────────────────────────────────────
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    }
-
-    function md2html(md) {
-      if (!md) return '';
-      md = escapeHtml(md);  // external text (Claude, hh.ru) must not inject HTML
-      const lines = md.split('\n');
-      const out = [];
-      let i = 0;
-      while (i < lines.length) {
-        const line = lines[i];
-        if (/^### /.test(line)) { out.push('<h3>' + inlinemd(line.slice(4)) + '</h3>'); i++; continue; }
-        if (/^## /.test(line))  { out.push('<h2>' + inlinemd(line.slice(3)) + '</h2>'); i++; continue; }
-        if (/^# /.test(line))   { out.push('<h1>' + inlinemd(line.slice(2)) + '</h1>'); i++; continue; }
-        if (/^---+$/.test(line.trim())) { out.push('<hr/>'); i++; continue; }
-        if (/^\|/.test(line)) {
-          const tableLines = [];
-          while (i < lines.length && /^\|/.test(lines[i])) { tableLines.push(lines[i]); i++; }
-          out.push(buildTable(tableLines));
-          continue;
-        }
-        if (/^- /.test(line) || /^\* /.test(line)) {
-          const items = [];
-          while (i < lines.length && (/^- /.test(lines[i]) || /^\* /.test(lines[i]))) {
-            items.push('<li>' + inlinemd(lines[i].replace(/^[-*] /, '')) + '</li>');
-            i++;
-          }
-          out.push('<ul>' + items.join('') + '</ul>');
-          continue;
-        }
-        if (/^\d+\. /.test(line)) {
-          const items = [];
-          while (i < lines.length && /^\d+\. /.test(lines[i])) {
-            items.push('<li>' + inlinemd(lines[i].replace(/^\d+\. /, '')) + '</li>');
-            i++;
-          }
-          out.push('<ol>' + items.join('') + '</ol>');
-          continue;
-        }
-        if (line.trim() === '') { i++; continue; }
-        out.push('<p>' + inlinemd(line) + '</p>');
-        i++;
-      }
-      return out.join('\n');
-    }
-
-    function inlinemd(s) {
-      return s
-        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-        .replace(/\*\*(.+?)\*\*/g,     '<strong>$1</strong>')
-        .replace(/\*(.+?)\*/g,         '<em>$1</em>')
-        .replace(/`(.+?)`/g,           '<code>$1</code>')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:var(--brand);text-decoration:none;font-weight:600;">$1 ↗</a>');
-    }
-
-    function buildTable(rows) {
-      if (rows.length < 1) return '';
-      const parseRow = r => r.split('|').slice(1, -1).map(c => c.trim());
-      const header = parseRow(rows[0]);
-      const body = rows.slice(rows[1] && /^[\s|:-]+$/.test(rows[1]) ? 2 : 1);
-      const thCells = header.map(c => `<th>${inlinemd(c)}</th>`).join('');
-      const bodyRows = body.map(r => {
-        const cells = parseRow(r).map(c => `<td>${inlinemd(c)}</td>`).join('');
-        return `<tr>${cells}</tr>`;
-      }).join('');
-      return `<table><thead><tr>${thCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
-    }
-
-    // ── Search Submission (Business Flow) ─────────────────────────────────────
-    $('scoutForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      currentSearchType = 'business';
-      const t = dict[currentLang] || dict.en;
-
-      const btn = $('scoutBtn');
-      const err = $('errorBox');
-      const loading = $('loadingOverlay');
-      const results = $('results');
-
-      err.classList.remove('visible');
-      results.classList.remove('visible');
-      btn.disabled = true;
-      btn.innerHTML = `<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite"></div> ${t.btn_scouting}`;
-
-      startLoading('business');
-
-      const payload = {
-        business_type:   $('business_type').value,
-        city:            $('city').value,
-        budget:          Number($('budget').value),
-        area_size:       Number($('area_size').value),
-        top_n:           Number($('top_n').value),
-        rent_or_buy:     $('business_rent_buy').value,
-        lang: currentLang
-      };
-
-      try {
-        const resp = await fetch('/scout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-
-        if (!resp.ok) {
-          const detail = await resp.json().catch(() => ({}));
-          throw new Error(apiErrorText(detail, resp.status));
-        }
-
-        const data = await resp.json();
-        lastSearchResults = data;
-        lastSearchPayload = payload;
-        clearStepTimers();
-        loading.classList.remove('visible');
-
-        // Setup demo/full banner UI
-        if (isDemoMode) {
-          $('demoBanner').style.display = 'flex';
-        } else {
-          $('demoBanner').style.display = 'none';
-        }
-
-        // Setup tabs
-        $('resultsTabs').style.display = 'flex';
-        $('tabWorkers').style.display = 'block';
-
-        renderCurrentResults(currentLang);
-
-        // AI report render
-        $('aiReportCard').style.display = 'block';
-        $('reportContent').innerHTML = md2html(data.report_md);
-
-        results.classList.add('visible');
-        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-        fetchKrisha(payload.city, payload.business_type, payload.area_size);
-        fetchWorkers(payload.city, payload.business_type);
-
-      } catch (ex) {
-        clearStepTimers();
-        loading.classList.remove('visible');
-        err.textContent = '❌ ' + ex.message;
-        err.classList.add('visible');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> ${t.btn_scout_biz}`;
-      }
-    });
-
-    // ── Search Submission (Personal Flow) ─────────────────────────────────────
-    $('personalScoutForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      currentSearchType = 'personal';
-      const t = dict[currentLang] || dict.en;
-
-      const btn = $('personalScoutBtn');
-      const err = $('personalErrorBox');
-      const loading = $('loadingOverlay');
-      const results = $('results');
-
-      err.classList.remove('visible');
-      results.classList.remove('visible');
-      btn.disabled = true;
-      btn.innerHTML = `<div style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite"></div> ${t.btn_scouting}`;
-
-      startLoading('personal');
-
-      const payload = {
-        rent_or_buy:     $('personal_rent_buy').value,
-        destination:     $('personal_destination').value,
-        price_min:       Number($('personal_price_min').value),
-        price_max:       Number($('personal_price_max').value),
-        city:            $('personal_city').value,
-        area_size:       Number($('personal_area_size').value),
-        top_n:           Number($('personal_top_n').value),
-        lang: currentLang
-      };
-
-      try {
-        const resp = await fetch('/scout/personal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-
-        if (!resp.ok) {
-          const detail = await resp.json().catch(() => ({}));
-          throw new Error(apiErrorText(detail, resp.status));
-        }
-
-        const data = await resp.json();
-        lastSearchResults = data;
-        lastSearchPayload = payload;
-        clearStepTimers();
-        loading.classList.remove('visible');
-
-        // Setup demo/full banner UI
-        if (isDemoMode) {
-          $('demoBanner').style.display = 'flex';
-        } else {
-          $('demoBanner').style.display = 'none';
-        }
-
-        // Hide AI report card (assumed only business needs AI report) & worker tabs
-        $('aiReportCard').style.display = 'none';
-        $('resultsTabs').style.display = 'none';
-        $('tabWorkers').style.display = 'none';
-        $('locationsTabPanel').classList.add('active');
-        $('workersTabPanel').classList.remove('active');
-
-        renderCurrentResults(currentLang);
-
-        results.classList.add('visible');
-        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-        fetchKrisha(payload.city, 'apartment', payload.area_size);
-
-      } catch (ex) {
-        clearStepTimers();
-        loading.classList.remove('visible');
-        err.textContent = '❌ ' + ex.message;
-        err.classList.add('visible');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> ${t.btn_find_housing}`;
-      }
-    });
-
-    // ── External Data Fetching ──────────────────────────────────────────────
-    async function fetchKrisha(city, btype, area) {
-      const t = dict[currentLang] || dict.en;
-      const kCard = $('krishaCard');
-      const kGrid = $('krishaGrid');
-      const kSpin = $('krishaSpinner');
-      kCard.style.display = 'block';
-      kGrid.innerHTML = '';
-      kSpin.style.display = 'block';
-
-      try {
-        const res = await fetch('/tools/krisha', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ city, business_type: btype, limit: 6, area_size: area })
-        });
-        if (!res.ok) throw new Error('Fetch failed');
-        const data = await res.json();
-        kSpin.style.display = 'none';
-        
-        if (data.length === 0) {
-          kGrid.innerHTML = `<p style="color:var(--muted)">${t.krisha_empty}</p>`;
-          return;
-        }
-        
-        kGrid.innerHTML = data.map(k => `
-          <div class="krisha-item">
-            <div class="krisha-price">${escapeHtml(k.price_kzt_str || t.krisha_price_req)}</div>
-            <div class="krisha-title">${escapeHtml(k.title)}</div>
-            <div class="krisha-address">📍 ${escapeHtml(translateAddress(k.address, currentLang))}</div>
-            <a class="krisha-link" href="${escapeHtml(k.link)}" target="_blank" rel="noopener">${t.krisha_view}</a>
-          </div>
-        `).join('');
-      } catch (err) {
-        kSpin.style.display = 'none';
-        kGrid.innerHTML = `<p style="color:var(--accent2)">${t.krisha_error}</p>`;
-      }
-    }
-
-    async function fetchWorkers(city, btype) {
-      const t = dict[currentLang] || dict.en;
-      const wSpin = $('workersSpinner');
-      const wBody = $('workersBody');
-      wSpin.style.display = 'block';
-      wBody.innerHTML = '';
-      
-      try {
-        const res = await fetch('/tools/workers', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ city, business_type: btype, lang: currentLang })
-        });
-        if (!res.ok) throw new Error('Workers fetch failed');
-        const data = await res.json();
-        wSpin.style.display = 'none';
-        wBody.innerHTML = md2html(data.workers_md || t.workers_empty);
-      } catch(err) {
-        wSpin.style.display = 'none';
-        wBody.innerHTML = `<p style="color:var(--accent2)">${t.workers_error}</p>`;
-      }
-    }
-
-    // ── Setup listeners on mount ──────────────────────────────────────────────
-    document.addEventListener('DOMContentLoaded', () => {
-      checkAuthSession();
-      updateFavCount();
-      
-      const modal = $('favModal');
-      const closeBtn = $('closeFavBtn');
-      
-      $('navFavoritesBtn').addEventListener('click', (e) => {
-        e.preventDefault();
-        renderFavorites();
-        modal.classList.add('visible');
-      });
-      
-      closeBtn.addEventListener('click', () => modal.classList.remove('visible'));
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('visible');
-      });
-
-      document.querySelectorAll('.res-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.res-tab').forEach(b => b.classList.remove('active'));
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          $(btn.dataset.tab).classList.add('active');
-        });
-      });
-    });
-  </script>
+  <div class="cookie" id="cookieNotice" hidden>
+    <p><span data-i18n="cookie_text">We use only essential cookies (sign-in and demo limit) and store your language and theme in the browser.</span>
+      <a href="#/privacy" data-i18n="cookie_more">Learn more</a></p>
+    <button type="button" class="btn btn-secondary btn-sm" id="cookieOk" data-i18n="cookie_ok">OK</button>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/js/i18n.js?v=3"></script>
+  <script src="/static/js/legal.js?v=3"></script>
+  <script src="/static/js/app.js?v=3"></script>
 </body>
 </html>

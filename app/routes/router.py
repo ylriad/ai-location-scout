@@ -6,9 +6,10 @@ API Routes
 /register             – register a new account (POST)
 /login                – authenticate credentials (POST)
 /logout               – end active session (POST)
-/me                   – get current user info (GET)
+/me                   – get current user info (GET) / delete account (DELETE)
 /scout                – main agent endpoint (POST)
 /scout/personal       – personal search flow (POST)
+/scout/localize       – re-localise a finished search into another language (POST)
 /tools/traffic        – get foot-traffic score
 /tools/competitors    – get nearby competitors
 /tools/rent           – get rent estimate
@@ -30,7 +31,8 @@ from app.agent         import LocationScoutAgent
 from app.models.schemas import (
     ScoutRequest, ScoutResult, HealthResponse,
     TrafficRequest, CompetitorRequest, RentRequest, ScoringRequest, KrishaRequest, WorkersRequest,
-    RegisterRequest, LoginRequest, PersonalScoutRequest, PersonalScoutResult
+    RegisterRequest, LoginRequest, PersonalScoutRequest, PersonalScoutResult,
+    LocalizeRequest,
 )
 from app.tools import (
     get_traffic_score,
@@ -165,6 +167,23 @@ async def get_me(request: Request):
     }
 
 
+@router.delete(
+    "/me",
+    tags=["Auth"],
+    summary="Delete the current account and all of its data",
+)
+async def delete_me(request: Request, response: Response):
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated.")
+    with closing(get_db_connection()) as conn:
+        conn.execute("DELETE FROM favorites WHERE user_id = ?", (user["id"],))
+        conn.execute("DELETE FROM users WHERE id = ?", (user["id"],))
+        conn.commit()
+    response.delete_cookie(COOKIE_NAME)
+    return {"status": "ok"}
+
+
 # ── Favorites Endpoints ───────────────────────────────────────────────────────
 
 @router.get(
@@ -290,6 +309,31 @@ async def scout_personal(request: PersonalScoutRequest, req: Request, response: 
         return result
     except Exception as exc:
         logger.exception("Personal scout agent failed: %s", exc)
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.post(
+    "/scout/localize",
+    tags=["Scout"],
+    summary="Return a finished search in another language",
+    response_description="The same ranked results (and report) localised into `lang`.",
+)
+async def scout_localize(request: LocalizeRequest):
+    from app import search_cache
+    entry = search_cache.get(request.search_id)
+    if entry is None:
+        raise HTTPException(status_code=404, detail="Search results expired.")
+    lang = (request.lang or "en").lower()
+    if lang not in ("en", "ru", "kk"):
+        lang = "en"
+    try:
+        if entry["kind"] == "personal":
+            from app.agent.personal_agent import build_personal_result
+            return build_personal_result(entry, lang, request.search_id)
+        from app.agent.agent import build_business_result
+        return await build_business_result(entry, lang, request.search_id)
+    except Exception as exc:
+        logger.exception("Localize failed: %s", exc)
         raise HTTPException(status_code=500, detail=str(exc))
 
 

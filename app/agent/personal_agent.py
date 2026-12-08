@@ -155,7 +155,6 @@ class PersonalScoutAgent:
         results = await asyncio.gather(*eval_tasks) if eval_tasks else []
 
         # Missing 2GIS values → average of apartments that did get data (or neutral 50)
-        from app.tools.scoring import _label
         for key in ("convenience_score", "safety_score", "lifestyle_score"):
             real = [r["scores"][key] for r in results if r["scores"].get(key) is not None]
             avg = round(sum(real) / len(real), 1) if real else 50.0
@@ -168,7 +167,6 @@ class PersonalScoutAgent:
             r["final_score"] = round(
                 sc["convenience_score"] * 0.30 + sc["safety_score"] * 0.30 +
                 sc["lifestyle_score"] * 0.20 + r["commute_score"] * 0.20, 1)
-            r["label"] = _label(r["final_score"], request.lang)
 
         # Rank by final score descending
         results.sort(key=lambda x: x["final_score"], reverse=True)
@@ -176,88 +174,111 @@ class PersonalScoutAgent:
         # Enforce demo mode limitations
         limit_n = 1 if is_demo else self.top_n
         top_n_results = results[:limit_n]
-
-        from app.i18n.terms import translate_location_name, translate_address, get_display_label
-
-        location_results = []
         for r in top_n_results:
-            # Build 2GIS deep link for directions:
-            # https://2gis.ru/routeSearch/rsType/pedestrian/from/<lon>,<lat>/to/<lon>,<lat>
-            directions_url = f"https://2gis.ru/routeSearch/rsType/pedestrian/from/{r['lng']},{r['lat']}/to/{dest_lng},{dest_lat}"
-            
-            loc_name = translate_location_name(r.get("name", ""), request.lang)
-            loc_address = translate_address(r.get("address", ""), request.lang)
-            loc_district = get_display_label(r.get("district", ""), "district", request.lang)
-            loc_zone = get_display_label(r.get("zone", ""), "zone", request.lang)
+            r["dest_lat"], r["dest_lng"] = dest_lat, dest_lng
 
-            # If demo, lock details and hide real ratings!
-            if is_demo:
-                loc_res = LocationResult(
-                    id=r["id"],
-                    name=loc_name,
-                    address=loc_address,
-                    district=loc_district,
-                    lat=r["lat"],
-                    lng=r["lng"],
-                    zone=loc_zone,
-                    krisha_link=r["krisha_link"],
-                    final_score=r["final_score"],
-                    score_label=r["label"],
-                    # Lock sub-scores
-                    convenience_score="locked",
-                    safety_score="locked",
-                    lifestyle_score="locked",
-                    distance_km=r["distance_km"],
-                    directions_url=directions_url,
-                    # Lock standard scores as well just in case
-                    traffic_score="locked",
-                    competitor_gap="locked",
-                    rent_affordable="locked",
-                    demographics_fit="locked",
-                    avg_rent_kzt="locked",
-                    min_rent_kzt="locked",
-                    max_rent_kzt="locked",
-                    competitor_count="locked",
-                    score_explanation="Sign in to unlock full detailed ratings."
-                )
-            else:
-                # Full access
-                loc_res = LocationResult(
-                    id=r["id"],
-                    name=loc_name,
-                    address=loc_address,
-                    district=loc_district,
-                    lat=r["lat"],
-                    lng=r["lng"],
-                    zone=loc_zone,
-                    krisha_link=r["krisha_link"],
-                    final_score=r["final_score"],
-                    score_label=r["label"],
-                    convenience_score=r["scores"]["convenience_score"],
-                    safety_score=r["scores"]["safety_score"],
-                    lifestyle_score=r["scores"]["lifestyle_score"],
-                    distance_km=r["distance_km"],
-                    directions_url=directions_url,
-                    avg_rent_kzt=float(r["price_kzt"]),
-                    min_rent_kzt=float(r["price_kzt"]),
-                    max_rent_kzt=float(r["price_kzt"]),
-                    score_explanation=(
-                        f"Overall rating: {r['label']} ({r['final_score']}/100). "
-                        f"Convenience: {r['scores']['convenience_score']}/100, "
-                        f"Safety: {r['scores']['safety_score']}/100, "
-                        f"Entertainment: {r['scores']['lifestyle_score']}/100, "
-                        f"Distance: {r['distance_km']} km (Commute Score: {r['commute_score']}/100)."
-                    )
-                )
-            location_results.append(loc_res)
+        # Raw ranked results are cached so a language switch only re-localises them.
+        from app import search_cache
+        entry = {
+            "kind":            "personal",
+            "request":         request.model_dump(),
+            "top_n":           top_n_results,
+            "is_demo":         is_demo,
+            "total_evaluated": len(results),
+        }
+        search_id = search_cache.put(entry)
+        return build_personal_result(search_cache.get(search_id), request.lang, search_id)
 
-        return PersonalScoutResult(
-            rent_or_buy=request.rent_or_buy,
-            destination=request.destination,
-            price_min=request.price_min,
-            price_max=request.price_max,
-            city=get_display_label(request.city, "city", request.lang),
-            area_size=request.area_size,
-            top_locations=location_results,
-            total_evaluated=len(results)
+
+def build_personal_result(entry: dict, lang: str, search_id: str | None = None) -> PersonalScoutResult:
+    """Localise cached apartment-search results into ``lang``."""
+    from app.i18n.terms import translate_location_name, translate_address, get_display_label
+    from app.tools.scoring import _label
+
+    request = PersonalScoutRequest(**{**entry["request"], "lang": lang})
+    is_demo = entry["is_demo"]
+
+    location_results = []
+    for r in entry["top_n"]:
+        label = _label(r["final_score"], lang)
+        # 2GIS deep link for directions:
+        # https://2gis.ru/routeSearch/rsType/pedestrian/from/<lon>,<lat>/to/<lon>,<lat>
+        directions_url = (
+            f"https://2gis.ru/routeSearch/rsType/pedestrian/from/{r['lng']},{r['lat']}"
+            f"/to/{r['dest_lng']},{r['dest_lat']}"
         )
+
+        loc_name = translate_location_name(r.get("name", ""), lang)
+        loc_address = translate_address(r.get("address", ""), lang)
+        loc_district = get_display_label(r.get("district", ""), "district", lang)
+        loc_zone = get_display_label(r.get("zone", ""), "zone", lang)
+
+        if is_demo:
+            # Demo visitors see the overall score only; sub-scores and price stay locked.
+            loc_res = LocationResult(
+                id=r["id"],
+                name=loc_name,
+                address=loc_address,
+                district=loc_district,
+                lat=r["lat"],
+                lng=r["lng"],
+                zone=loc_zone,
+                krisha_link=r["krisha_link"],
+                final_score=r["final_score"],
+                score_label=label,
+                convenience_score="locked",
+                safety_score="locked",
+                lifestyle_score="locked",
+                distance_km=r["distance_km"],
+                directions_url=directions_url,
+                traffic_score="locked",
+                competitor_gap="locked",
+                rent_affordable="locked",
+                demographics_fit="locked",
+                avg_rent_kzt="locked",
+                min_rent_kzt="locked",
+                max_rent_kzt="locked",
+                competitor_count="locked",
+                score_explanation="Sign in to unlock full detailed ratings."
+            )
+        else:
+            loc_res = LocationResult(
+                id=r["id"],
+                name=loc_name,
+                address=loc_address,
+                district=loc_district,
+                lat=r["lat"],
+                lng=r["lng"],
+                zone=loc_zone,
+                krisha_link=r["krisha_link"],
+                final_score=r["final_score"],
+                score_label=label,
+                convenience_score=r["scores"]["convenience_score"],
+                safety_score=r["scores"]["safety_score"],
+                lifestyle_score=r["scores"]["lifestyle_score"],
+                distance_km=r["distance_km"],
+                directions_url=directions_url,
+                avg_rent_kzt=float(r["price_kzt"]),
+                min_rent_kzt=float(r["price_kzt"]),
+                max_rent_kzt=float(r["price_kzt"]),
+                score_explanation=(
+                    f"Overall rating: {label} ({r['final_score']}/100). "
+                    f"Convenience: {r['scores']['convenience_score']}/100, "
+                    f"Safety: {r['scores']['safety_score']}/100, "
+                    f"Entertainment: {r['scores']['lifestyle_score']}/100, "
+                    f"Distance: {r['distance_km']} km (Commute Score: {r['commute_score']}/100)."
+                )
+            )
+        location_results.append(loc_res)
+
+    return PersonalScoutResult(
+        search_id=search_id,
+        rent_or_buy=request.rent_or_buy,
+        destination=get_display_label(request.destination, "destination", lang),
+        price_min=request.price_min,
+        price_max=request.price_max,
+        city=get_display_label(request.city, "city", lang),
+        area_size=request.area_size,
+        top_locations=location_results,
+        total_evaluated=entry["total_evaluated"]
+    )
