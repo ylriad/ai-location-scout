@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
         lifespan    = lifespan,
         docs_url    = "/docs",
         redoc_url   = "/redoc",
-        contact     = {"name": "LocationScout", "email": "scout@example.com"},
+        contact     = {"name": "LocationScout", "email": "ylriad.dev@gmail.com"},
         license_info= {"name": "MIT"},
     )
 

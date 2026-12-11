@@ -172,10 +172,12 @@ class LocationResult(BaseModel):
 # ── Response ──────────────────────────────────────────────────────────────────
 
 class ScoutResult(BaseModel):
+    search_id:        str | None = None   # key for /scout/localize
     business_type:    str
     city:             str
     budget:           float
     area_size:        int
+    rent_or_buy:      str = "rent"
     top_locations:    list[LocationResult]
     report_md:        str
     report_source:    str   # 'claude' | 'template' | 'template_fallback'
@@ -183,6 +185,7 @@ class ScoutResult(BaseModel):
 
 
 class PersonalScoutResult(BaseModel):
+    search_id:        str | None = None   # key for /scout/localize
     rent_or_buy:      str
     destination:      str
     price_min:        float
@@ -225,6 +228,11 @@ class ScoringRequest(BaseModel):
     demographics_fit: float | None = None
     area_size:        int   = 50
     district:         str   = "Unknown"
+
+class LocalizeRequest(BaseModel):
+    search_id: str
+    lang:      str = "en"
+
 
 class KrishaRequest(BaseModel):
     city:          str = "almaty"

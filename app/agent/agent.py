@@ -249,47 +249,65 @@ class LocationScoutAgent:
             reverse=True,
         )
         
-        if is_demo:
-            top_n = results[:1]
-            report_md = "# 🔒 AI Investment Report Locked\nSign in to unlock the full investor-ready location report, foot-traffic analytics, competitor gap metrics, and detailed demographic profiles."
-            report_source = "template"
-        else:
-            top_n = results[: self.top_n]
-            # ── Step 4: Generate narrative report ─────────────────────────────
-            from app.tools.report import generate_report
-            report_result = await generate_report(
-                top3_locations  = top_n,
-                business_type   = request.business_type,
-                city            = request.city,
-                budget          = request.budget,
-                area_size       = request.area_size,
-                lang            = request.lang,
-            )
-            report_md = report_result["report_md"]
-            report_source = report_result["source"]
-
-        # ── Step 5: Serialise to Pydantic models ──────────────────────────
-        location_results = [_to_location_result(r, is_demo=is_demo, lang=request.lang) for r in top_n]
+        top_n = results[:1] if is_demo else results[: self.top_n]
 
         logger.info(
             "LocationScoutAgent complete | top score=%.1f",
             top_n[0]["score_result"]["final_score"] if top_n else 0,
         )
 
-        from app.i18n.terms import get_display_label
-        display_biz = get_display_label(request.business_type, "business_type", request.lang)
-        display_city = get_display_label(request.city, "city", request.lang)
+        # The ranked raw candidates are cached so that a language switch only
+        # re-localises them instead of running the whole search again.
+        from app import search_cache
+        entry = {
+            "kind":            "business",
+            "request":         request.model_dump(),
+            "top_n":           top_n,
+            "is_demo":         is_demo,
+            "total_evaluated": len(results),
+        }
+        search_id = search_cache.put(entry)
+        return await build_business_result(search_cache.get(search_id), request.lang, search_id)
 
-        return ScoutResult(
-            business_type   = display_biz,
-            city            = display_city,
-            budget          = request.budget,
-            area_size       = request.area_size,
-            top_locations   = location_results,
-            report_md       = report_md,
-            report_source   = report_source,
-            total_evaluated = len(results),
+
+async def build_business_result(entry: dict, lang: str, search_id: str | None = None) -> ScoutResult:
+    """Localise cached business-search results (cards + report) into ``lang``."""
+    from app.i18n.terms import get_display_label
+    from app.tools.report import generate_report, locked_report
+
+    req = ScoutRequest(**{**entry["request"], "lang": lang})
+    top_n = entry["top_n"]
+    is_demo = entry["is_demo"]
+
+    reports = entry.setdefault("reports", {})
+    if is_demo:
+        report_md, report_source = locked_report(lang), "template"
+    elif lang in reports:
+        report_md, report_source = reports[lang]
+    else:
+        report_result = await generate_report(
+            top3_locations  = top_n,
+            business_type   = req.business_type,
+            city            = req.city,
+            budget          = req.budget,
+            area_size       = req.area_size,
+            lang            = lang,
         )
+        report_md, report_source = report_result["report_md"], report_result["source"]
+        reports[lang] = (report_md, report_source)
+
+    return ScoutResult(
+        search_id       = search_id,
+        business_type   = get_display_label(req.business_type, "business_type", lang),
+        city            = get_display_label(req.city, "city", lang),
+        budget          = req.budget,
+        area_size       = req.area_size,
+        rent_or_buy     = req.rent_or_buy,
+        top_locations   = [_to_location_result(r, is_demo=is_demo, lang=lang) for r in top_n],
+        report_md       = report_md,
+        report_source   = report_source,
+        total_evaluated = entry["total_evaluated"],
+    )
 
 
 def _to_location_result(r: dict, is_demo: bool = False, lang: str = "en") -> LocationResult:
